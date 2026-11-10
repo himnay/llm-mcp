@@ -243,7 +243,7 @@ All modules share the same stack:
 | Concern       | Technology                                                                    |
 |---------------|-------------------------------------------------------------------------------|
 | Language      | Java 27                                                                       |
-| Framework     | Spring Boot 4.1.1                                                             |
+| Framework     | Spring Boot 4.1.2                                                             |
 | Web           | Spring MVC                                                                    |
 | AI / MCP      | Spring AI 2.0.1 (MCP server + client)                                         |
 | Persistence   | Spring Data JPA + PostgreSQL + Flyway                                         |
@@ -251,7 +251,7 @@ All modules share the same stack:
 | Observability | Spring Boot Actuator + Micrometer + Prometheus + OTLP Tracing → Grafana Tempo |
 | Build         | Maven (each module has its own `./mvnw` wrapper)                              |
 
-> **Build note:** all eight modules (the seven MCP servers plus `mcp-client`) build on Java 27 with Spring Boot 4.1.1
+> **Build note:** all eight modules (the seven MCP servers plus `mcp-client`) build on Java 27 with Spring Boot 4.1.2
 > and the Spring AI 2.0.1 BOM, inherited from `super-pom` 1.2.0 / `learning-bom` 3.0.1 — no module overrides
 > `java.version`, `maven.compiler.release` or `spring-ai.version`. Integration tests use Testcontainers 2.x
 > (`testcontainers-postgresql`, `org.testcontainers.postgresql.PostgreSQLContainer`), and `mvn verify` passes for every
