@@ -4,7 +4,8 @@ Every service is instrumented for **metrics** (Micrometer → Prometheus) and **
 Tracing → OTLP → Grafana Tempo). The `docker-compose.yml` at the repo root provides PostgreSQL plus the full
 observability backend.
 
-## <span style="color:hsl(137,80%,58%)">Stack</span>
+<a id="stack"></a>
+## <span style="color:hsl(137,80%,58%)"><a name="h-00-stack"><img src="images/icons/heading/OBSERVABILITY/00-stack.svg" height="36" align="middle" alt="Stack"></a></span>
 
 | Component  | Purpose                                    | URL                                 |
 |------------|--------------------------------------------|-------------------------------------|
@@ -13,7 +14,8 @@ observability backend.
 | Tempo      | Receives OTLP traces (HTTP `:4318`)        | http://localhost:3200               |
 | Grafana    | Dashboards + Tempo/Prometheus datasources  | http://localhost:3000 (admin/admin) |
 
-## <span style="color:hsl(274,80%,58%)">Quick start</span>
+<a id="quick-start"></a>
+## <span style="color:hsl(274,80%,58%)"><a name="h-00-quick-start"><img src="images/icons/heading/OBSERVABILITY/00-quick-start.svg" height="36" align="middle" alt="Quick start"></a></span>
 
 ```bash
 # 1. Start Postgres + observability backend
@@ -27,7 +29,8 @@ cd hr-service         && ./mvnw spring-boot:run   # :8084
 cd ai-assistant-mcp            && OPENAI_API_KEY=sk-... ./mvnw spring-boot:run  # :8080
 ```
 
-## <span style="color:hsl(52,80%,50%)">How tracing is wired</span>
+<a id="how-tracing-is-wired"></a>
+## <span style="color:hsl(52,80%,50%)"><a name="h-00-how-tracing-is-wired"><img src="images/icons/heading/OBSERVABILITY/00-how-tracing-is-wired.svg" height="36" align="middle" alt="How tracing is wired"></a></span>
 
 Each service's `application.yaml`:
 
@@ -49,12 +52,14 @@ Metrics are exposed at `/actuator/prometheus` and scraped per
 `observability/prometheus.yml`. View them in Grafana → Explore → **Prometheus**,
 or browse targets at http://localhost:9090/targets.
 
-## <span style="color:hsl(189,80%,58%)">Endpoints exposed per service</span>
+<a id="endpoints-exposed-per-service"></a>
+## <span style="color:hsl(189,80%,58%)"><a name="h-00-endpoints-exposed-per-service"><img src="images/icons/heading/OBSERVABILITY/00-endpoints-exposed-per-service.svg" height="36" align="middle" alt="Endpoints exposed per service"></a></span>
 
 `health`, `info`, `metrics`, `prometheus`, `loggers`, `env` — e.g.
 `GET http://localhost:8082/actuator/health`.
 
-## <span style="color:hsl(327,80%,58%)">Overriding for a real collector</span>
+<a id="overriding-for-a-real-collector"></a>
+## <span style="color:hsl(327,80%,58%)"><a name="h-00-overriding-for-a-real-collector"><img src="images/icons/heading/OBSERVABILITY/00-overriding-for-a-real-collector.svg" height="36" align="middle" alt="Overriding for a real collector"></a></span>
 
 Point every service at a shared collector without editing YAML:
 

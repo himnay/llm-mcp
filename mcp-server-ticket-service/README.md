@@ -12,7 +12,8 @@ protocol **STATELESS**.
 
 ---
 
-## <span style="color:hsl(252,80%,58%)">REST API</span>
+<a id="rest-api"></a>
+## <span style="color:hsl(252,80%,58%)"><a name="h-00-rest-api"><img src="images/icons/heading/README/00-rest-api.svg" height="36" align="middle" alt="REST API"></a></span>
 
 | Method | Path                   | Params                                   | Description                      |
 |--------|------------------------|------------------------------------------|----------------------------------|
@@ -24,7 +25,8 @@ protocol **STATELESS**.
 
 `priority` ∈ `TicketPriority`, `status` ∈ `TicketStatus` (see `model/`).
 
-## <span style="color:hsl(29,80%,58%)">MCP Prompts</span>
+<a id="mcp-prompts"></a>
+## <span style="color:hsl(29,80%,58%)"><a name="h-00-mcp-prompts"><img src="images/icons/heading/README/00-mcp-prompts.svg" height="36" align="middle" alt="MCP Prompts"></a></span>
 
 | Name              | Description                                                                                                                                                                                                                    |
 |-------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -32,7 +34,8 @@ protocol **STATELESS**.
 
 ---
 
-## <span style="color:hsl(167,80%,58%)">Best Practices Applied</span>
+<a id="best-practices-applied"></a>
+## <span style="color:hsl(167,80%,58%)"><a name="h-00-best-practices-applied"><img src="images/icons/heading/README/00-best-practices-applied.svg" height="36" align="middle" alt="Best Practices Applied"></a></span>
 
 | Practice                     | Status | Notes                                                                                                                                                                    |                                       |                                               |
 |------------------------------|--------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------|-----------------------------------------------|
@@ -59,7 +62,8 @@ protocol **STATELESS**.
 
 ---
 
-## <span style="color:hsl(304,80%,58%)">Design Patterns (GoF)</span>
+<a id="design-patterns-gof"></a>
+## <span style="color:hsl(304,80%,58%)"><a name="h-00-design-patterns-gof"><img src="images/icons/heading/README/00-design-patterns-gof.svg" height="36" align="middle" alt="Design Patterns (GoF)"></a></span>
 
 | Pattern                     | Where                                                                                   | Role                                                                                                                             |
 |-----------------------------|-----------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------|
@@ -73,7 +77,8 @@ protocol **STATELESS**.
 | **Chain of Responsibility** | Servlet `FilterChain`                                                                   | Auth → rate-limit → controller, each link handles or passes on                                                                   |
 | **Command**                 | `@McpPrompt` provider (`TicketPromptProvider`) registered as an invokable MCP primitive | Prompt generation reified as a dispatchable object                                                                               |
 
-## <span style="color:hsl(82,80%,58%)">Configuration</span>
+<a id="configuration"></a>
+## <span style="color:hsl(82,80%,58%)"><a name="h-00-configuration"><img src="images/icons/heading/README/00-configuration.svg" height="36" align="middle" alt="Configuration"></a></span>
 
 | Property / Env Var                      | Default                                      | Description                                                 |
 |-----------------------------------------|----------------------------------------------|-------------------------------------------------------------|
@@ -90,7 +95,8 @@ protocol **STATELESS**.
 
 ---
 
-## <span style="color:hsl(219,80%,58%)">Running in Isolation</span>
+<a id="running-in-isolation"></a>
+## <span style="color:hsl(219,80%,58%)"><a name="h-00-running-in-isolation"><img src="images/icons/heading/README/00-running-in-isolation.svg" height="36" align="middle" alt="Running in Isolation"></a></span>
 
 ```bash
 cd mcp-server-ticket-service
@@ -102,7 +108,8 @@ export MCP_AUTH_TOKEN=$(uuidgen)
 
 ---
 
-## <span style="color:hsl(357,80%,58%)">curl Commands</span>
+<a id="curl-commands"></a>
+## <span style="color:hsl(357,80%,58%)"><a name="h-00-curl-commands"><img src="images/icons/heading/README/00-curl-commands.svg" height="36" align="middle" alt="curl Commands"></a></span>
 
 ### <span style="color:hsl(134,80%,58%)">REST API</span>
 

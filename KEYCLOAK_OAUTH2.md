@@ -10,7 +10,8 @@ mcp-client  --(client_credentials)-->  Keycloak  --(JWT access token)-->  mcp-cl
 mcp-client  --(Bearer <JWT> on every MCP call)-->  mcp-server-deployment-service
 ```
 
-## <span style="color:hsl(141,80%,58%)">Option A — automatic (what this repo does by default)</span>
+<a id="option-a--automatic-what-this-repo-does-by-default"></a>
+## <span style="color:hsl(141,80%,58%)"><a name="h-00-option-a-automatic-what-this-repo-does-by-default"><img src="images/icons/heading/KEYCLOAK_OAUTH2/00-option-a-automatic-what-this-repo-does-by-default.svg" height="36" align="middle" alt="Option A — automatic (what this repo does by default)"></a></span>
 
 `docker-compose.yml` brings up Keycloak pre-configured: `docker/keycloak/realm-export.json` is mounted into the
 container and imported automatically on startup (`start-dev --import-realm`), so **no manual console clicking is
@@ -26,7 +27,8 @@ already exist — open the console only if you want to inspect or change what wa
 The rest of this document explains **how that realm was built**, step by step, in case you want to add a second
 protected server, change the scope/secret, or just understand what the JSON import did.
 
-## <span style="color:hsl(278,80%,58%)">Option B — manual setup via the Keycloak Admin Console</span>
+<a id="option-b--manual-setup-via-the-keycloak-admin-console"></a>
+## <span style="color:hsl(278,80%,58%)"><a name="h-00-option-b-manual-setup-via-the-keycloak-admin-console"><img src="images/icons/heading/KEYCLOAK_OAUTH2/00-option-b-manual-setup-via-the-keycloak-admin-console.svg" height="36" align="middle" alt="Option B — manual setup via the Keycloak Admin Console"></a></span>
 
 ### <span style="color:hsl(56,80%,50%)">1. Create the realm</span>
 
@@ -77,7 +79,8 @@ Decode the `access_token` (e.g. on https://jwt.io or `jwt -` if you have a CLI) 
 - `aud` contains `deployment-service`
 - `iss` is `http://localhost:8180/realms/org-mcp`
 
-## <span style="color:hsl(246,80%,58%)">Wiring the URLs into `application.yaml`</span>
+<a id="wiring-the-urls-into-applicationyaml"></a>
+## <span style="color:hsl(246,80%,58%)"><a name="h-00-wiring-the-urls-into-application-yaml"><img src="images/icons/heading/KEYCLOAK_OAUTH2/00-wiring-the-urls-into-application-yaml.svg" height="36" align="middle" alt="Wiring the URLs into application.yaml"></a></span>
 
 Two different URLs are needed, on two different sides — don't mix them up:
 
@@ -118,7 +121,8 @@ blocks in `docker-compose.yml`.
 > (the container's own port, not the host-mapped one). Get this backwards and you'll see `UnknownHostException:
 > keycloak` (running locally) or connection refused on 8180 (running fully in Docker).
 
-## <span style="color:hsl(23,80%,58%)">How the server actually enforces it</span>
+<a id="how-the-server-actually-enforces-it"></a>
+## <span style="color:hsl(23,80%,58%)"><a name="h-00-how-the-server-actually-enforces-it"><img src="images/icons/heading/KEYCLOAK_OAUTH2/00-how-the-server-actually-enforces-it.svg" height="36" align="middle" alt="How the server actually enforces it"></a></span>
 
 `mcp-server-deployment-service`'s `OAuth2ResourceServerConfig` (`com.org.deployment.security`):
 
@@ -132,7 +136,8 @@ blocks in `docker-compose.yml`.
 - Set `mcp.security.oauth2.enabled=false` to drop this filter chain entirely (used in the test profile, and
   available as a manual kill switch if you need to run this service without Keycloak).
 
-## <span style="color:hsl(161,80%,58%)">How the client actually presents it</span>
+<a id="how-the-client-actually-presents-it"></a>
+## <span style="color:hsl(161,80%,58%)"><a name="h-00-how-the-client-actually-presents-it"><img src="images/icons/heading/KEYCLOAK_OAUTH2/00-how-the-client-actually-presents-it.svg" height="36" align="middle" alt="How the client actually presents it"></a></span>
 
 `mcp-client`'s `KeycloakTokenService` (`com.org.ai.mcp`) fetches a token via `client_credentials`, caches it,
 and refreshes 60 seconds before expiry — the same shape as `AmadeusTokenService` in `mcp-server-travel-service`
@@ -140,7 +145,8 @@ and refreshes 60 seconds before expiry — the same shape as `AmadeusTokenServic
 token (instead of the legacy static bearer token) only on the connection named `deployment`; every other MCP
 connection keeps using `assistant.mcp-auth-token`.
 
-## <span style="color:hsl(298,80%,58%)">Rolling this out to other servers</span>
+<a id="rolling-this-out-to-other-servers"></a>
+## <span style="color:hsl(298,80%,58%)"><a name="h-00-rolling-this-out-to-other-servers"><img src="images/icons/heading/KEYCLOAK_OAUTH2/00-rolling-this-out-to-other-servers.svg" height="36" align="middle" alt="Rolling this out to other servers"></a></span>
 
 To protect a second server (say `mcp-server-github-service`) the same way:
 

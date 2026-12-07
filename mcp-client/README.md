@@ -16,7 +16,8 @@ message additionally passes through `PromptInjectionGuard` before the LLM or any
 
 ---
 
-## <span style="color:hsl(177,80%,58%)">MCP Server Connections</span>
+<a id="mcp-server-connections"></a>
+## <span style="color:hsl(177,80%,58%)"><a name="h-00-mcp-server-connections"><img src="images/icons/heading/README/00-mcp-server-connections.svg" height="36" align="middle" alt="MCP Server Connections"></a></span>
 
 Configured under `spring.ai.mcp.client.streamable-http.connections` in `application.yaml` — one `McpSyncClient` per
 downstream server, each wrapped by `ResilientToolCallbackProvider` (per-server circuit breaker, retry for read tools
@@ -40,7 +41,8 @@ prompt is reachable via `PromptLoader`.
 
 ---
 
-## <span style="color:hsl(314,80%,58%)">Chat API</span>
+<a id="chat-api"></a>
+## <span style="color:hsl(314,80%,58%)"><a name="h-00-chat-api"><img src="images/icons/heading/README/00-chat-api.svg" height="36" align="middle" alt="Chat API"></a></span>
 
 | Method | Path           | Body / params                               | Description                                                                                                                                                                             |
 |--------|----------------|---------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -53,7 +55,8 @@ run on the worker thread used for the per-tool timeout, and from the streaming e
 
 ---
 
-## <span style="color:hsl(92,80%,58%)">Best Practices Applied</span>
+<a id="best-practices-applied"></a>
+## <span style="color:hsl(92,80%,58%)"><a name="h-00-best-practices-applied"><img src="images/icons/heading/README/00-best-practices-applied.svg" height="36" align="middle" alt="Best Practices Applied"></a></span>
 
 | Practice                        | Status | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |                                                                                                    |
 |---------------------------------|--------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------|
@@ -82,7 +85,8 @@ run on the worker thread used for the per-tool timeout, and from the streaming e
 
 ---
 
-## <span style="color:hsl(229,80%,58%)">Design Patterns (GoF)</span>
+<a id="design-patterns-gof"></a>
+## <span style="color:hsl(229,80%,58%)"><a name="h-00-design-patterns-gof"><img src="images/icons/heading/README/00-design-patterns-gof.svg" height="36" align="middle" alt="Design Patterns (GoF)"></a></span>
 
 | Pattern                     | Where                                                                                           | Role                                                                                                                                    |
 |-----------------------------|-------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------|
@@ -98,7 +102,8 @@ run on the worker thread used for the per-tool timeout, and from the streaming e
 | **Interpreter** (framework) | `PromptTemplate` rendering `prompts/system.st`                                                  | StringTemplate grammar is parsed and evaluated to produce the system prompt                                                             |
 | **Singleton**               | All Spring beans                                                                                | One shared, stateless instance per container                                                                                            |
 
-## <span style="color:hsl(7,80%,58%)">Semantic Tool Selection (Redis)</span>
+<a id="semantic-tool-selection-redis"></a>
+## <span style="color:hsl(7,80%,58%)"><a name="h-00-semantic-tool-selection-redis"><img src="images/icons/heading/README/00-semantic-tool-selection-redis.svg" height="36" align="middle" alt="Semantic Tool Selection (Redis)"></a></span>
 
 With many MCP servers each exposing dozens of tools, stuffing every tool definition into every LLM
 call would blow past the context window and degrade response quality. Instead, `mcp-client` uses
@@ -170,7 +175,8 @@ since rewriting applied Flyway history is out of scope for this change.
 
 ---
 
-## <span style="color:hsl(59,80%,50%)">Configuration</span>
+<a id="configuration-1"></a>
+## <span style="color:hsl(59,80%,50%)"><a name="h-00-configuration"><img src="images/icons/heading/README/00-configuration.svg" height="36" align="middle" alt="Configuration"></a></span>
 
 | Property / Env Var                                       | Default                                                                                                                        | Description                                                                            |
 |----------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------|
@@ -197,7 +203,8 @@ since rewriting applied Flyway history is out of scope for this change.
 | `TRACING_SAMPLING`                                       | `1.0`                                                                                                                          | Trace sampling probability                                                             |
 
 
-## <span style="color:hsl(0,80%,58%)">Security</span>
+<a id="security"></a>
+## <span style="color:hsl(0,80%,58%)"><a name="h-00-security"><img src="images/icons/heading/README/00-security.svg" height="36" align="middle" alt="Security"></a></span>
 
 <ul>
 
@@ -215,7 +222,8 @@ since rewriting applied Flyway history is out of scope for this change.
 
 ---
 
-## <span style="color:hsl(197,80%,58%)">Running in Isolation</span>
+<a id="running-in-isolation"></a>
+## <span style="color:hsl(197,80%,58%)"><a name="h-00-running-in-isolation"><img src="images/icons/heading/README/00-running-in-isolation.svg" height="36" align="middle" alt="Running in Isolation"></a></span>
 
 This module depends only on **PostgreSQL** (for conversation memory) and the **OpenAI API** — none of the
 downstream MCP servers are required to start the app, though tool calls will fail/circuit-break if they're
@@ -244,7 +252,8 @@ To exercise the full flow, also start the downstream MCP servers (see each servi
 
 ---
 
-## <span style="color:hsl(334,80%,58%)">curl Commands</span>
+<a id="curl-commands"></a>
+## <span style="color:hsl(334,80%,58%)"><a name="h-00-curl-commands"><img src="images/icons/heading/README/00-curl-commands.svg" height="36" align="middle" alt="curl Commands"></a></span>
 
 ### <span style="color:hsl(112,80%,58%)">Send a chat message</span>
 

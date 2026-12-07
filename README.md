@@ -2,7 +2,8 @@
 
 <img src="image/mcp-logo.png" alt="logo" width="80"/>
 
-## <span style="color:hsl(332,80%,58%)">Table of contents</span>
+<a id="table-of-contents"></a>
+## <span style="color:hsl(332,80%,58%)"><a name="h-00-table-of-contents"><img src="images/icons/heading/README/00-table-of-contents.svg" height="36" align="middle" alt="Table of contents"></a></span>
 
 1. 🤖 [What Is MCP, and What Problem Does It Solve?](#what-is-mcp-and-what-problem-does-it-solve)
 2. 🏗️ [Modules](#modules)
@@ -52,7 +53,7 @@ backed by PostgreSQL; Travel, GitHub and Gmail wrap external APIs (Amadeus, GitH
 ---
 
 <a id="what-is-mcp-and-what-problem-does-it-solve"></a>
-## <span style="color:hsl(109,80%,58%)">1. 🤖 What Is MCP, and What Problem Does It Solve?</span>
+## <span style="color:hsl(109,80%,58%)">1. 🤖 <a name="h-01-what-is-mcp-and-what-problem-does-it-solve"><img src="images/icons/heading/README/01-what-is-mcp-and-what-problem-does-it-solve.svg" height="36" align="middle" alt="What Is MCP, and What Problem Does It Solve?"></a></span>
 
 ### <span style="color:hsl(247,80%,58%)">The problem: bespoke function-calling per provider</span>
 
@@ -220,7 +221,7 @@ to `CS`, which the LLM relays to the user instead of the call ever reaching the 
 ---
 
 <a id="modules"></a>
-## <span style="color:hsl(214,80%,58%)">2. 🏗️ Modules</span>
+## <span style="color:hsl(214,80%,58%)">2. 🏗️ <a name="h-02-modules"><img src="images/icons/heading/README/02-modules.svg" height="36" align="middle" alt="Modules"></a></span>
 
 | Directory                         | Port | Role       | MCP protocol | Spring App Name        |
 |-----------------------------------|------|------------|--------------|------------------------|
@@ -236,7 +237,7 @@ to `CS`, which the LLM relays to the user instead of the call ever reaching the 
 ---
 
 <a id="tech-stack"></a>
-## <span style="color:hsl(352,80%,58%)">3. 🧰 Tech Stack</span>
+## <span style="color:hsl(352,80%,58%)">3. 🧰 <a name="h-03-tech-stack"><img src="images/icons/heading/README/03-tech-stack.svg" height="36" align="middle" alt="Tech Stack"></a></span>
 
 All modules share the same stack:
 
@@ -261,7 +262,7 @@ All modules share the same stack:
 ---
 
 <a id="shared-database"></a>
-## <span style="color:hsl(129,80%,58%)">4. 🗄️ Shared Database</span>
+## <span style="color:hsl(129,80%,58%)">4. 🗄️ <a name="h-04-shared-database"><img src="images/icons/heading/README/04-shared-database.svg" height="36" align="middle" alt="Shared Database"></a></span>
 
 All services connect to the **same** PostgreSQL instance (`spring_ai` database by default). Isolation is achieved via
 separate Flyway schema-history tables per service:
@@ -276,7 +277,7 @@ separate Flyway schema-history tables per service:
 ---
 
 <a id="running"></a>
-## <span style="color:hsl(267,80%,58%)">5. 🚀 Running</span>
+## <span style="color:hsl(267,80%,58%)">5. 🚀 <a name="h-05-running"><img src="images/icons/heading/README/05-running.svg" height="36" align="middle" alt="Running"></a></span>
 
 ### <span style="color:hsl(44,80%,58%)">0. Secrets</span>
 
@@ -333,7 +334,7 @@ corresponding pre-defined prompt before being sent to the model.
 ---
 
 <a id="mcp-client--mcp-client"></a>
-## <span style="color:hsl(149,80%,58%)">6. 🤖 MCP Client — `mcp-client`</span>
+## <span style="color:hsl(149,80%,58%)">6. 🤖 <a name="h-06-mcp-client-mcp-client"><img src="images/icons/heading/README/06-mcp-client-mcp-client.svg" height="36" align="middle" alt="MCP Client — mcp-client"></a></span>
 
 The orchestrating chat assistant. It has **no datasource** — it proxies user messages to OpenAI and dispatches tool
 calls to the downstream MCP servers over Streamable HTTP.
@@ -381,7 +382,7 @@ skips (with a warning) any that refuse to connect.
 ---
 
 <a id="hr-service--mcp-server-hr-service-8084"></a>
-## <span style="color:hsl(339,80%,58%)">7. 🤖 HR Service — `mcp-server-hr-service` (:8084)</span>
+## <span style="color:hsl(339,80%,58%)">7. 🤖 <a name="h-07-hr-service-mcp-server-hr-service-8084"><img src="images/icons/heading/README/07-hr-service-mcp-server-hr-service-8084.svg" height="36" align="middle" alt="HR Service — mcp-server-hr-service (:8084)"></a></span>
 
 Manages employee leave and replacement lookups.
 
@@ -423,7 +424,7 @@ Manages employee leave and replacement lookups.
 ---
 
 <a id="ticket-service--mcp-server-ticket-service-8081"></a>
-## <span style="color:hsl(307,80%,58%)">8. 🤖 Ticket Service — `mcp-server-ticket-service` (:8081)</span>
+## <span style="color:hsl(307,80%,58%)">8. 🤖 <a name="h-08-ticket-service-mcp-server-ticket-service-8081"><img src="images/icons/heading/README/08-ticket-service-mcp-server-ticket-service-8081.svg" height="36" align="middle" alt="Ticket Service — mcp-server-ticket-service (:8081)"></a></span>
 
 Manages support tickets. Exposes an `analyze-tickets` MCP prompt — **but, despite the table below, no MCP tools**:
 `createTicket`/`getTickets`/`getTicket`/`updateTicketStatus`/`assignTicket` exist only as REST endpoints on
@@ -467,7 +468,7 @@ them was ever committed). The table is aspirational; see
 ---
 
 <a id="deployment-service--mcp-server-deployment-service-8082"></a>
-## <span style="color:hsl(137,80%,58%)">9. 🤖 Deployment Service — `mcp-server-deployment-service` (:8082)</span>
+## <span style="color:hsl(137,80%,58%)">9. 🤖 <a name="h-09-deployment-service-mcp-server-deployment-service-8082"><img src="images/icons/heading/README/09-deployment-service-mcp-server-deployment-service-8082.svg" height="36" align="middle" alt="Deployment Service — mcp-server-deployment-service (:8082)"></a></span>
 
 Manages deployment scheduling. Uses **STREAMABLE** MCP protocol (others use STATELESS). The only server in this repo
 currently protected by **OAuth 2.1 via Keycloak** instead of the shared bearer token — see
@@ -520,7 +521,7 @@ for the `deployment` connection instead of the shared token.
 ---
 
 <a id="notification-service--mcp-server-notification-service-8083"></a>
-## <span style="color:hsl(327,80%,58%)">10. 🤖 Notification Service — `mcp-server-notification-service` (:8083)</span>
+## <span style="color:hsl(327,80%,58%)">10. 🤖 <a name="h-10-notification-service-mcp-server-notification-service-8083"><img src="images/icons/heading/README/10-notification-service-mcp-server-notification-service-8083.svg" height="36" align="middle" alt="Notification Service — mcp-server-notification-service (:8083)"></a></span>
 
 Sends and lists notifications across channels (INTERNAL, EMAIL, SLACK).
 
@@ -554,7 +555,7 @@ Sends and lists notifications across channels (INTERNAL, EMAIL, SLACK).
 ---
 
 <a id="security--operations-mcp-servers"></a>
-## <span style="color:hsl(157,80%,58%)">11. 🔐 Security & Operations (MCP Servers)</span>
+## <span style="color:hsl(157,80%,58%)">11. 🔐 <a name="h-11-security-operations-mcp-servers"><img src="images/icons/heading/README/11-security-operations-mcp-servers.svg" height="36" align="middle" alt="Security &amp; Operations (MCP Servers)"></a></span>
 
 All seven servers share the same security model:
 
@@ -595,7 +596,7 @@ Liveness/readiness probes are enabled on HR and Deployment services (`management
 ---
 
 <a id="prompt-injection-security"></a>
-## <span style="color:hsl(124,80%,58%)">12. 🔐 Prompt Injection Security</span>
+## <span style="color:hsl(124,80%,58%)">12. 🔐 <a name="h-12-prompt-injection-security"><img src="images/icons/heading/README/12-prompt-injection-security.svg" height="36" align="middle" alt="Prompt Injection Security"></a></span>
 
 Three-layer defense is applied before any user message reaches the LLM or an MCP tool.
 
@@ -668,7 +669,7 @@ app:
 ---
 
 <a id="mcp-services-reference"></a>
-## <span style="color:hsl(229,80%,58%)">13. 📚 MCP Services Reference</span>
+## <span style="color:hsl(229,80%,58%)">13. 📚 <a name="h-13-mcp-services-reference"><img src="images/icons/heading/README/13-mcp-services-reference.svg" height="36" align="middle" alt="MCP Services Reference"></a></span>
 
 All 7 MCP servers and the client:
 
@@ -686,7 +687,7 @@ All 7 MCP servers and the client:
 *Override `SERVER_PORT` for travel-service when running alongside gmail-service.
 
 <a id="streamable-http--mcp-protocol"></a>
-## <span style="color:hsl(7,80%,58%)">14. 📨 Streamable HTTP — MCP Protocol</span>
+## <span style="color:hsl(7,80%,58%)">14. 📨 <a name="h-14-streamable-http-mcp-protocol"><img src="images/icons/heading/README/14-streamable-http-mcp-protocol.svg" height="36" align="middle" alt="Streamable HTTP — MCP Protocol"></a></span>
 
 All client-to-server communication uses the **MCP Streamable HTTP** transport (protocol version `2025-03-26`). Every tool call is a JSON-RPC 2.0 `POST` to the `/mcp` endpoint on each server. The protocol variant (STATELESS or STREAMABLE) is declared per-server in `application.yaml`:
 
@@ -711,7 +712,7 @@ The client connection is always Streamable HTTP (`spring.ai.mcp.client.streamabl
 ---
 
 <a id="observability"></a>
-## <span style="color:hsl(144,80%,58%)">15. 📈 Observability</span>
+## <span style="color:hsl(144,80%,58%)">15. 📈 <a name="h-15-observability"><img src="images/icons/heading/README/15-observability.svg" height="36" align="middle" alt="Observability"></a></span>
 
 Full setup in [OBSERVABILITY.md](OBSERVABILITY.md).
 
@@ -739,7 +740,7 @@ turn.
 ---
 
 <a id="best-practices-applied"></a>
-## <span style="color:hsl(282,80%,58%)">16. ✅ Best Practices Applied</span>
+## <span style="color:hsl(282,80%,58%)">16. ✅ <a name="h-16-best-practices-applied"><img src="images/icons/heading/README/16-best-practices-applied.svg" height="36" align="middle" alt="Best Practices Applied"></a></span>
 
 | Practice                        | Status | Notes                                                                                                                                       |
 |---------------------------------|--------|---------------------------------------------------------------------------------------------------------------------------------------------|
@@ -770,7 +771,7 @@ turn.
 ---
 
 <a id="spring-ai-20-mcp--feature-status"></a>
-## <span style="color:hsl(59,80%,50%)">17. 🤖 Spring AI 2.0 MCP — Feature Status</span>
+## <span style="color:hsl(59,80%,50%)">17. 🤖 <a name="h-17-spring-ai-2-0-mcp-feature-status"><img src="images/icons/heading/README/17-spring-ai-2-0-mcp-feature-status.svg" height="36" align="middle" alt="Spring AI 2.0 MCP — Feature Status"></a></span>
 
 Spring AI 2.0 (`spring-ai-mcp-annotations`) adds a fully declarative way to implement MCP server/client behaviour on
 top of the protocol features this project already used in 1.x. The table below is a from-source audit (decompiled
@@ -808,7 +809,7 @@ building a way for a mid-flight tool call to surface a question back through `Ch
 ---
 
 <a id="design-patterns-gof"></a>
-## <span style="color:hsl(197,80%,58%)">18. 🏗️ Design Patterns (GoF)</span>
+## <span style="color:hsl(197,80%,58%)">18. 🏗️ <a name="h-18-design-patterns-gof"><img src="images/icons/heading/README/18-design-patterns-gof.svg" height="36" align="middle" alt="Design Patterns (GoF)"></a></span>
 
 Each module README has a **Design Patterns (GoF)** section mapping patterns to the classes that implement them.
 The table below is the repo-wide catalog of all 23 Gang of Four patterns. Patterns are only *hand-implemented* where
@@ -857,7 +858,7 @@ benefit (that, too, is a GoF guideline: prefer the simplest design that solves t
 ---
 
 <a id="technology-deep-dive"></a>
-## <span style="color:hsl(27,80%,58%)">19. 🧰 Technology Deep Dive</span>
+## <span style="color:hsl(27,80%,58%)">19. 🧰 <a name="h-19-technology-deep-dive"><img src="images/icons/heading/README/19-technology-deep-dive.svg" height="36" align="middle" alt="Technology Deep Dive"></a></span>
 
 This section explains every significant library, framework, database, and infrastructure component used in this
 project — what each technology is, and exactly how this codebase uses it.
@@ -1455,7 +1456,7 @@ operators instantly see which exact code revision is running in any environment 
 ---
 
 <a id="mcp-deep-dive"></a>
-## <span style="color:hsl(192,80%,58%)">20. 📖 MCP Deep Dive — Concepts, Wire Protocol, and the Spring AI Implementation</span>
+## <span style="color:hsl(192,80%,58%)">20. 📖 <a name="h-20-mcp-deep-dive-concepts-wire-protocol-and-the-spring-ai-implementation"><img src="images/icons/heading/README/20-mcp-deep-dive-concepts-wire-protocol-and-the-spring-ai-implementation.svg" height="36" align="middle" alt="MCP Deep Dive — Concepts, Wire Protocol, and the Spring AI Implementation"></a></span>
 
 > Self-contained study guide. Every concept points at the file in this repo that implements it; every wire example
 > can be replayed from [`insomnia-collection.json`](insomnia-collection.json).

@@ -5,7 +5,8 @@ An MCP server that sends and lists notifications across channels (INTERNAL, EMAI
 
 ---
 
-## <span style="color:hsl(70,80%,50%)">MCP Tools</span>
+<a id="mcp-tools"></a>
+## <span style="color:hsl(70,80%,50%)"><a name="h-00-mcp-tools"><img src="images/icons/heading/README/00-mcp-tools.svg" height="36" align="middle" alt="MCP Tools"></a></span>
 
 Defined in `NotificationTools` as `@McpTool`-annotated methods, auto-registered by Spring AI's MCP annotation scanner
 (`McpServerAnnotationScannerAutoConfiguration`) — there is no `McpToolConfig` bean and no
@@ -18,7 +19,8 @@ Defined in `NotificationTools` as `@McpTool`-annotated methods, auto-registered 
 
 ---
 
-## <span style="color:hsl(207,80%,58%)">Best Practices Applied</span>
+<a id="best-practices-applied"></a>
+## <span style="color:hsl(207,80%,58%)"><a name="h-00-best-practices-applied"><img src="images/icons/heading/README/00-best-practices-applied.svg" height="36" align="middle" alt="Best Practices Applied"></a></span>
 
 | Practice                          | Status | Notes                                                                                                                                                                                                                                                                                                           |                                                     |
 |-----------------------------------|--------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------|
@@ -44,7 +46,8 @@ Defined in `NotificationTools` as `@McpTool`-annotated methods, auto-registered 
 
 ---
 
-## <span style="color:hsl(345,80%,58%)">Design Patterns (GoF)</span>
+<a id="design-patterns-gof"></a>
+## <span style="color:hsl(345,80%,58%)"><a name="h-00-design-patterns-gof"><img src="images/icons/heading/README/00-design-patterns-gof.svg" height="36" align="middle" alt="Design Patterns (GoF)"></a></span>
 
 | Pattern                     | Where                                                                                                      | Role                                                                                                        |
 |-----------------------------|------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------|
@@ -59,7 +62,8 @@ Defined in `NotificationTools` as `@McpTool`-annotated methods, auto-registered 
 | **Chain of Responsibility** | Servlet `FilterChain`                                                                                      | Auth → rate-limit → tools, each link handles or passes on                                                   |
 | **Command**                 | `@McpTool` methods (`getNotifications`, `sendNotification`) reified as MCP tool callbacks                  | Tool invocations dispatched by name+arguments through the MCP runtime                                       |
 
-## <span style="color:hsl(122,80%,58%)">Configuration</span>
+<a id="configuration"></a>
+## <span style="color:hsl(122,80%,58%)"><a name="h-00-configuration"><img src="images/icons/heading/README/00-configuration.svg" height="36" align="middle" alt="Configuration"></a></span>
 
 | Property / Env Var                      | Default                                      | Description                                                 |
 |-----------------------------------------|----------------------------------------------|-------------------------------------------------------------|
@@ -76,7 +80,8 @@ Defined in `NotificationTools` as `@McpTool`-annotated methods, auto-registered 
 
 ---
 
-## <span style="color:hsl(260,80%,58%)">Running in Isolation</span>
+<a id="running-in-isolation"></a>
+## <span style="color:hsl(260,80%,58%)"><a name="h-00-running-in-isolation"><img src="images/icons/heading/README/00-running-in-isolation.svg" height="36" align="middle" alt="Running in Isolation"></a></span>
 
 ```bash
 cd mcp-server-notification-service
@@ -88,7 +93,8 @@ export MCP_AUTH_TOKEN=$(uuidgen)
 
 ---
 
-## <span style="color:hsl(37,80%,58%)">curl Commands</span>
+<a id="curl-commands"></a>
+## <span style="color:hsl(37,80%,58%)"><a name="h-00-curl-commands"><img src="images/icons/heading/README/00-curl-commands.svg" height="36" align="middle" alt="curl Commands"></a></span>
 
 > MCP requests are JSON-RPC 2.0 over the streamable-HTTP endpoint `/mcp`. Replace `$TOKEN` with your
 > `MCP_AUTH_TOKEN`.
