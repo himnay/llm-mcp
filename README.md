@@ -246,14 +246,14 @@ All modules share the same stack:
 | Language      | Java 27                                                                       |
 | Framework     | Spring Boot 4.1.2                                                             |
 | Web           | Spring MVC                                                                    |
-| AI / MCP      | Spring AI 2.0.1 (MCP server + client)                                         |
+| AI / MCP      | Spring AI 2.0.2 (MCP server + client)                                         |
 | Persistence   | Spring Data JPA + PostgreSQL + Flyway                                         |
 | Validation    | Jakarta Bean Validation                                                       |
 | Observability | Spring Boot Actuator + Micrometer + Prometheus + OTLP Tracing → Grafana Tempo |
 | Build         | Maven (each module has its own `./mvnw` wrapper)                              |
 
 > **Build note:** all eight modules (the seven MCP servers plus `mcp-client`) build on Java 27 with Spring Boot 4.1.2
-> and the Spring AI 2.0.1 BOM, inherited from `super-pom` 1.2.0 / `learning-bom` 3.0.1 — no module overrides
+> and the Spring AI 2.0.2 BOM, inherited from `super-pom` 1.2.2 / `learning-bom` 3.1.1 — no module overrides
 > `java.version`, `maven.compiler.release` or `spring-ai.version`. Integration tests use Testcontainers 2.x
 > (`testcontainers-postgresql`, `org.testcontainers.postgresql.PostgreSQLContainer`), and `mvn verify` passes for every
 > module (153 tests; the Postgres-backed ones need Docker). Every module's multi-stage `Dockerfile` uses
@@ -878,7 +878,7 @@ available on the Java 27 runtime and ready to enable via Spring Boot's `spring.t
 
 ---
 
-### <span style="color:hsl(302,80%,58%)">Spring Boot 4.1.1</span>
+### <span style="color:hsl(302,80%,58%)">Spring Boot 4.1.2</span>
 
 **What it is:** The opinionated, auto-configured application framework that bootstraps a Spring application with
 embedded Tomcat, sensible defaults, and a rich starter ecosystem. Version 4.x requires Java 17+ and aligns with Jakarta
@@ -907,7 +907,7 @@ envelope with `status`, `error`, `message`, `details`, and `timestamp`.
 
 ---
 
-### <span style="color:hsl(217,80%,58%)">Spring AI 2.0.1</span>
+### <span style="color:hsl(217,80%,58%)">Spring AI 2.0.2</span>
 
 **What it is:** The Spring team's framework for building AI-powered applications on the JVM. It provides
 abstractions over LLM providers (OpenAI, Anthropic, etc.), a `ChatClient` fluent API, tool/function calling, prompt
@@ -1324,7 +1324,7 @@ exposes twelve `@McpTool` methods (repositories, commits, metrics, branches, PRs
 runs, releases, search, code frequency, create issue) to the AI assistant. A thirteenth tool,
 `summarizeRepositoryHealth` (`GitHubAiInsightsTools`, a separate class so its `McpSyncRequestContext` parameter isn't
 mixed in with the plain tools), uses **MCP sampling** to have the connected chat client's LLM write a narrative
-health summary — see [MCP Sampling](#spring-ai-201) above.
+health summary — see [MCP Sampling](#spring-ai-202) above.
 
 ---
 
