@@ -24,7 +24,7 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 5,
+        "h": 8,
         "w": 8,
         "x": 0,
         "y": 0
@@ -81,96 +81,6 @@
     },
     {
       "type": "timeseries",
-      "title": "HTTP Request Rate (req/s)",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 8,
-        "y": 0
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "reqps",
-          "custom": {
-            "drawStyle": "line",
-            "fillOpacity": 10
-          }
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "sum by (application) (rate(http_server_requests_seconds_count{application=\"github-service\"}[1m]))",
-          "legendFormat": "{{application}}"
-        }
-      ]
-    },
-    {
-      "type": "timeseries",
-      "title": "HTTP Latency p95 (s)",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 16,
-        "y": 0
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s",
-          "custom": {
-            "drawStyle": "line",
-            "fillOpacity": 10
-          }
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "histogram_quantile(0.95, sum by (application, le) (rate(http_server_requests_seconds_bucket{application=\"github-service\"}[5m])))",
-          "legendFormat": "{{application}}"
-        }
-      ]
-    },
-    {
-      "type": "timeseries",
-      "title": "HTTP 5xx Error Rate (req/s)",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 0,
-        "y": 5
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "reqps",
-          "custom": {
-            "drawStyle": "line",
-            "fillOpacity": 10
-          }
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "sum by (application) (rate(http_server_requests_seconds_count{application=\"github-service\", status=~\"5..\"}[1m]))",
-          "legendFormat": "{{application}}"
-        }
-      ]
-    },
-    {
-      "type": "timeseries",
       "title": "JVM Heap Used (bytes)",
       "datasource": {
         "type": "prometheus",
@@ -180,7 +90,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 8
+        "y": 0
       },
       "fieldConfig": {
         "defaults": {
@@ -210,7 +120,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 8
+        "y": 0
       },
       "fieldConfig": {
         "defaults": {
@@ -238,9 +148,9 @@
       },
       "gridPos": {
         "h": 8,
-        "w": 8,
+        "w": 12,
         "x": 0,
-        "y": 13
+        "y": 8
       },
       "fieldConfig": {
         "defaults": {
@@ -268,6 +178,66 @@
       },
       "gridPos": {
         "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(jvm_gc_pause_seconds_sum{application=\"github-service\"}[5m]) / clamp_min(rate(jvm_gc_pause_seconds_count{application=\"github-service\"}[5m]), 1)",
+          "legendFormat": "{{application}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "HTTP Request Rate (req/s)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 16
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (application) (rate(http_server_requests_seconds_count{application=\"github-service\"}[1m]))",
+          "legendFormat": "{{application}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "HTTP Latency p95 (s)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
         "w": 8,
         "x": 8,
         "y": 16
@@ -284,7 +254,37 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "rate(jvm_gc_pause_seconds_sum{application=\"github-service\"}[5m]) / clamp_min(rate(jvm_gc_pause_seconds_count{application=\"github-service\"}[5m]), 1)",
+          "expr": "histogram_quantile(0.95, sum by (application, le) (rate(http_server_requests_seconds_bucket{application=\"github-service\"}[5m])))",
+          "legendFormat": "{{application}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "HTTP 5xx Error Rate (req/s)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 16
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (application) (rate(http_server_requests_seconds_count{application=\"github-service\", status=~\"5..\"}[1m]))",
           "legendFormat": "{{application}}"
         }
       ]
