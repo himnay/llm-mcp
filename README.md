@@ -125,43 +125,7 @@ This repo is a direct, from-scratch implementation of that client/server split u
 
 ### <span style="color:hsl(299,80%,58%)">Component diagram — client, servers, and external systems</span>
 
-```mermaid
-flowchart TB
-    U(["User / API caller"]) -->|"POST /chat, /chat/stream"| CC["ChatController"]
-
-    subgraph CLIENT["mcp-client  :8080  —  the MCP client"]
-        CC --> CS["ChatService<br/>PromptInjectionGuard → ChatClient → memory"]
-        CS --> SEL["SemanticToolSelector<br/>(top-K relevant tools)"]
-        SEL --> RTC["ResilientToolCallbackProvider<br/>(circuit breaker + retry per server)"]
-        CS -.-> SAMP["McpSamplingHandler"]
-        CS -.-> ELI["McpElicitationHandler"]
-        CS -.-> PROG["McpProgressHandler"]
-    end
-
-    CS <-->|"chat completion, tool-call decisions"| LLM[["OpenAI ChatModel<br/>(GPT-4o / GPT-4-turbo)"]]
-
-    RTC ==>|"MCP Streamable HTTP<br/>JSON-RPC 2.0 · ACTIVE"| DEP["mcp-server-deployment-service :8082<br/>STREAMABLE + OAuth2/Keycloak"]
-    RTC ==>|"MCP Streamable HTTP<br/>ACTIVE"| GH["mcp-server-github-service :8085<br/>STREAMABLE"]
-    RTC -.->|"configured, commented out"| HR["mcp-server-hr-service :8084<br/>STATELESS"]
-    RTC -.->|"configured, commented out"| TIX["mcp-server-ticket-service :8081<br/>STATELESS"]
-    RTC -.->|"configured, commented out"| NOTIF["mcp-server-notification-service :8083<br/>STATELESS"]
-    RTC -.->|"configured, commented out"| GMAIL["mcp-server-gmail-service :8086<br/>STREAMABLE"]
-    RTC -.->|"not wired in application.yaml"| TRAVEL["mcp-server-travel-service :8087<br/>STATELESS"]
-
-    DEP -.->|"ctx.elicit(...) / ctx.progress(...)"| ELI
-    DEP -.-> PROG
-    GH -.->|"ctx.sample(...)"| SAMP
-
-    GH -->|"REST, Bearer token, Redis-cached"| GHAPI[("GitHub REST API")]
-    GMAIL -->|"REST, OAuth2 bearer token"| GMAILAPI[("Gmail REST API")]
-    TRAVEL -->|"REST, OAuth2 client-credentials"| AMADEUS[("Amadeus Flight Offers API")]
-
-    HR --> PG[("PostgreSQL: spring_ai<br/>per-service Flyway schema")]
-    TIX --> PG
-    DEP --> PG
-    NOTIF --> PG
-    CS --> PG
-```
+<img src="images/diagrams/readme-01-component-diagram-client-servers-and-external.jpg" width="1000" alt="Component diagram — client, servers, and external systems">
 
 ### <span style="color:hsl(77,80%,58%)">Sequence diagram — a representative end-to-end tool call</span>
 
@@ -171,48 +135,7 @@ The flow below traces a real tool in this codebase: the user asks about a GitHub
 `mcp-server-github-service`'s `GitHubMcpTools.getRepository` → `GitHubService` (Redis-cached `RestClient` call to
 `api.github.com`) exactly as implemented.
 
-```mermaid
-sequenceDiagram
-    actor User
-    participant CC as ChatController
-    participant CS as ChatService
-    participant LLM as OpenAI ChatModel
-    participant SEL as SemanticToolSelector
-    participant RTC as ResilientToolCallbackProvider
-    participant SRV as mcp-server-github-service :8085
-    participant TOOLS as GitHubMcpTools
-    participant SVC as GitHubService (Redis-cached)
-    participant API as GitHub REST API
-
-    User->>CC: POST /chat {"message":"How healthy is org/repo?"}
-    CC->>CS: handleMessage(message)
-    CS->>CS: PromptInjectionGuard.isQuerySafe()
-    CS->>SEL: selectTools(processedPrompt)
-    SEL-->>CS: top-K ToolCallback[] (incl. getRepository)
-    CS->>LLM: chatClient.prompt().user(...).toolCallbacks(...).call()
-    LLM-->>CS: tool_call: getRepository(owner="org", repo="repo")
-    CS->>RTC: invoke ToolCallback "getRepository"
-    RTC->>RTC: Retry.decorateCallable(retry,<br/>CircuitBreaker.decorateCallable(cb, call))
-    RTC->>SRV: POST /mcp  JSON-RPC 2.0<br/>{"method":"tools/call","params":{"name":"getRepository", "arguments":{...}}}
-    SRV->>TOOLS: getRepository(owner, repo)
-    TOOLS->>SVC: gitHubService.getRepository(owner, repo)
-    alt cache miss
-        SVC->>API: GET https://api.github.com/repos/{owner}/{repo}<br/>Authorization: Bearer GITHUB_TOKEN
-        API-->>SVC: 200 OK JSON (stars, forks, language, ...)
-        SVC->>SVC: cache response in Redis (@Cacheable)
-    else cache hit
-        SVC-->>SVC: return cached JSON, skip network call
-    end
-    SVC-->>TOOLS: JSON string result
-    TOOLS-->>SRV: MCP tool result
-    SRV-->>RTC: JSON-RPC 2.0 result
-    RTC-->>CS: tool result (truncated to assistant.max-tool-result-chars)
-    CS->>LLM: submit tool result, continue completion
-    LLM-->>CS: final natural-language answer
-    CS->>CS: recordTokenUsage() → Prometheus ai.tokens
-    CS-->>CC: response content
-    CC-->>User: 200 OK {"message": "..."}
-```
+<img src="images/diagrams/readme-02-sequence-diagram-a-representative-end-to-end.jpg" width="1000" alt="Sequence diagram — a representative end-to-end tool call">
 
 If the circuit breaker for `mcp-github` is open (repeated recent failures), `RTC` short-circuits before step
 `RTC->>SRV` and returns a structured `{"error":"... is temporarily unavailable (circuit open) ..."}` string directly

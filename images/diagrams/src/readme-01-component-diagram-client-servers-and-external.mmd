@@ -1,0 +1,35 @@
+flowchart TB
+    U(["User / API caller"]) -->|"1. POST /chat, /chat/stream"| CC["ChatController"]
+
+    subgraph CLIENT["mcp-client  :8080  —  the MCP client"]
+        CC -->|"2"| CS["ChatService<br/>PromptInjectionGuard → ChatClient → memory"]
+        CS -->|"3"| SEL["SemanticToolSelector<br/>(top-K relevant tools)"]
+        SEL -->|"5"| RTC["ResilientToolCallbackProvider<br/>(circuit breaker + retry per server)"]
+        CS -.-> SAMP["McpSamplingHandler"]
+        CS -.-> ELI["McpElicitationHandler"]
+        CS -.-> PROG["McpProgressHandler"]
+    end
+
+    CS <-->|"4. chat completion, tool-call decisions"| LLM[["OpenAI ChatModel<br/>(GPT-4o / GPT-4-turbo)"]]
+
+    RTC ==>|"6. MCP Streamable HTTP<br/>JSON-RPC 2.0 · ACTIVE"| DEP["mcp-server-deployment-service :8082<br/>STREAMABLE + OAuth2/Keycloak"]
+    RTC ==>|"6. MCP Streamable HTTP<br/>ACTIVE"| GH["mcp-server-github-service :8085<br/>STREAMABLE"]
+    RTC -.->|"configured, commented out"| HR["mcp-server-hr-service :8084<br/>STATELESS"]
+    RTC -.->|"configured, commented out"| TIX["mcp-server-ticket-service :8081<br/>STATELESS"]
+    RTC -.->|"configured, commented out"| NOTIF["mcp-server-notification-service :8083<br/>STATELESS"]
+    RTC -.->|"configured, commented out"| GMAIL["mcp-server-gmail-service :8086<br/>STREAMABLE"]
+    RTC -.->|"not wired in application.yaml"| TRAVEL["mcp-server-travel-service :8087<br/>STATELESS"]
+
+    DEP -.->|"8. ctx.elicit(...) / ctx.progress(...)"| ELI
+    DEP -.->|"9"| PROG
+    GH -.->|"8. ctx.sample(...)"| SAMP
+
+    GH -->|"7. REST, Bearer token, Redis-cached"| GHAPI[("GitHub REST API")]
+    GMAIL -->|"REST, OAuth2 bearer token"| GMAILAPI[("Gmail REST API")]
+    TRAVEL -->|"REST, OAuth2 client-credentials"| AMADEUS[("Amadeus Flight Offers API")]
+
+    HR --> PG[("PostgreSQL: spring_ai<br/>per-service Flyway schema")]
+    TIX --> PG
+    DEP -->|"7"| PG
+    NOTIF --> PG
+    CS --> PG

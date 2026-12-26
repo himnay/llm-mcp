@@ -1,0 +1,42 @@
+%%{init:{'sequence':{'wrap':true,'width':188,'actorMargin':14}}}%%
+sequenceDiagram
+    autonumber
+    actor User
+    participant CC as ChatController
+    participant CS as ChatService
+    participant LLM as OpenAI ChatModel
+    participant SEL as SemanticToolSelector
+    participant RTC as ResilientToolCallbackProvider
+    participant SRV as mcp-server-github-service :8085
+    participant TOOLS as GitHubMcpTools
+    participant SVC as GitHubService (Redis-cached)
+    participant API as GitHub REST API
+
+    User->>CC: POST /chat {"message":"How healthy is org/repo?"}
+    CC->>CS: handleMessage(message)
+    CS->>CS: PromptInjectionGuard.isQuerySafe()
+    CS->>SEL: selectTools(processedPrompt)
+    SEL-->>CS: top-K ToolCallback[] (incl. getRepository)
+    CS->>LLM: chatClient.prompt().user(...).toolCallbacks(...).call()
+    LLM-->>CS: tool_call: getRepository(owner="org", repo="repo")
+    CS->>RTC: invoke ToolCallback "getRepository"
+    RTC->>RTC: Retry.decorateCallable(retry,<br/>CircuitBreaker.decorateCallable(cb, call))
+    RTC->>SRV: POST /mcp  JSON-RPC 2.0<br/>{"method":"tools/call","params":{"name":"getRepository", "arguments":{...}}}
+    SRV->>TOOLS: getRepository(owner, repo)
+    TOOLS->>SVC: gitHubService.getRepository(owner, repo)
+    alt cache miss
+        SVC->>API: GET https://api.github.com/repos/{owner}/{repo}<br/>Authorization: Bearer GITHUB_TOKEN
+        API-->>SVC: 200 OK JSON (stars, forks, language, ...)
+        SVC->>SVC: cache response in Redis (@Cacheable)
+    else cache hit
+        SVC-->>SVC: return cached JSON, skip network call
+    end
+    SVC-->>TOOLS: JSON string result
+    TOOLS-->>SRV: MCP tool result
+    SRV-->>RTC: JSON-RPC 2.0 result
+    RTC-->>CS: tool result (truncated to assistant.max-tool-result-chars)
+    CS->>LLM: submit tool result, continue completion
+    LLM-->>CS: final natural-language answer
+    CS->>CS: recordTokenUsage() → Prometheus ai.tokens
+    CS-->>CC: response content
+    CC-->>User: 200 OK {"message": "..."}

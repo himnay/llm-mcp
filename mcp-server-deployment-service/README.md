@@ -29,36 +29,7 @@ need:
 
 ### <span style="color:hsl(190,80%,58%)">MCP tool call flow for `executeDeployment`</span>
 
-```mermaid
-sequenceDiagram
-    participant Client as mcp-client
-    participant Srv as mcp-server-deployment-service (STREAMABLE)
-    participant Tool as DeploymentInteractiveTools
-    participant DB as PostgreSQL
-
-    Client->>Srv: tools/call executeDeployment {id}
-    Srv->>Tool: executeDeployment(id, ctx)
-    Tool->>DB: load deployment by id
-    alt environment == PROD
-        Tool->>Srv: ctx.elicit("Confirm PROD deployment ...")
-        Srv->>Client: elicitation/create request
-        Client-->>Srv: ElicitResult {confirm, reason}
-        Srv-->>Tool: StructuredElicitResult<ProdConfirmation>
-        opt declined or unsupported
-            Tool-->>Srv: abort message, return early
-        end
-    end
-    Tool->>Srv: ctx.progress(10, "Validating ...")
-    Srv-->>Client: notifications/progress (10%)
-    Tool->>Srv: ctx.progress(40, "Deploying ...")
-    Srv-->>Client: notifications/progress (40%)
-    Tool->>Srv: ctx.progress(80, "Verifying ...")
-    Srv-->>Client: notifications/progress (80%)
-    Tool->>Srv: ctx.progress(100, "Finished")
-    Srv-->>Client: notifications/progress (100%)
-    Tool-->>Srv: "Deployment executed successfully (simulated)"
-    Srv-->>Client: tools/call result
-```
+<img src="images/diagrams/readme-01-mcp-tool-call-flow-for-executedeployment.jpg" width="1000" alt="MCP tool call flow for executeDeployment">
 
 On the client, `McpElicitationHandler` answers the `elicitation/create` request by policy (no human is attached
 mid-`/chat`-call): DECLINE by default, ACCEPT when `assistant.elicitation.auto-confirm=true`. `McpProgressHandler`

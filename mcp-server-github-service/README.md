@@ -44,33 +44,7 @@ server. Because this requires a stateful session, it only works because this ser
 
 ### <span style="color:hsl(156,80%,58%)">MCP sampling flow for `summarizeRepositoryHealth`</span>
 
-```mermaid
-sequenceDiagram
-    participant Client as mcp-client
-    participant Srv as mcp-server-github-service (STREAMABLE)
-    participant Tool as GitHubAiInsightsTools
-    participant SVC as GitHubService (Redis-cached)
-    participant API as GitHub REST API
-    participant Sampling as McpSamplingHandler
-    participant LLM as OpenAI ChatModel
-
-    Client->>Srv: tools/call summarizeRepositoryHealth {owner, repo}
-    Srv->>Tool: summarizeRepositoryHealth(owner, repo, ctx)
-    Tool->>SVC: getRepository / getCommitHistory / getPullRequests / getIssues
-    SVC->>API: GET (cache miss only)
-    API-->>SVC: JSON
-    SVC-->>Tool: aggregated repo data
-    Tool->>Srv: ctx.sample(CreateMessageRequest with repo data)
-    Srv->>Client: sampling/createMessage request
-    Client->>Sampling: McpSamplingHandler receives request
-    Sampling->>LLM: run completion via the same ChatModel that powers /chat
-    LLM-->>Sampling: narrative health summary
-    Sampling-->>Client: CreateMessageResult
-    Client-->>Srv: sampling/createMessage response
-    Srv-->>Tool: CreateMessageResult
-    Tool-->>Srv: tool result (prose summary)
-    Srv-->>Client: tools/call result
-```
+<img src="images/diagrams/readme-01-mcp-sampling-flow-for-summarizerepositoryhealth.jpg" width="1000" alt="MCP sampling flow for summarizeRepositoryHealth">
 
 ---
 
