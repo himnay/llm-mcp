@@ -9,7 +9,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 class TravelServiceApplication {
 
     /** Application entry point. */
-    public static void main(String[] args) {
+    static void main(String[] args) {
         SpringApplication.run(TravelServiceApplication.class, args);
     }
 }
