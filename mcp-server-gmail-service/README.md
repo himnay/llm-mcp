@@ -13,6 +13,11 @@ Defined in `GmailMcpTools` as `@McpTool`-annotated methods, auto-registered by S
 (`McpServerAnnotationScannerAutoConfiguration`) — there is no `McpToolConfig` bean and no
 `MethodToolCallbackProvider`:
 
+<img src="images/tables/README/mcp-tools.webp" width="860" alt="Table: MCP Tools (listEmails, getEmail, searchEmails, getEmailThread, getGmailProfile, listLabels, getEmailsByLabel, markAsRead, markAsUnread, createDraft, sendEmail, deleteEmail)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: MCP Tools -->
 | Tool name          | Type  | Description                                                                            |
 |--------------------|-------|----------------------------------------------------------------------------------------|
 | `listEmails`       | READ  | List emails, optionally filtered by `labelIds` (INBOX, SENT, SPAM, …) and `maxResults` |
@@ -28,11 +33,18 @@ Defined in `GmailMcpTools` as `@McpTool`-annotated methods, auto-registered by S
 | `sendEmail`        | WRITE | Send an email (`to`, `subject`, `body`)                                                |
 | `deleteEmail`      | WRITE | Move a message to Trash by `messageId`                                                 |
 
+</details>
+
 ---
 
 <a id="best-practices-applied"></a>
 ## <span style="color:hsl(112,80%,58%)"><a name="h-00-best-practices-applied"><img src="images/icons/heading/README/00-best-practices-applied.svg" height="36" align="middle" alt="Best Practices Applied"></a></span>
 
+<img src="images/tables/README/best-practices-applied.webp" width="671" alt="Table: Best Practices Applied (Centralised error handling, Meaningful 404s, Input validation, Bearer token auth, Acting-user propagation, Write-operation gating, Rate limiting, Audit logging, Output truncation, …)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Best Practices Applied -->
 | Practice                     | Status | Notes                                                                                                                                                                                           |                                                          |
 |------------------------------|--------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------|
 | Centralised error handling   | ✅      | `GlobalExceptionHandler` (`@RestControllerAdvice`) — uniform `{status, error, message, details, timestamp}` body                                                                                |                                                          |
@@ -55,11 +67,18 @@ Defined in `GmailMcpTools` as `@McpTool`-annotated methods, auto-registered by S
 | Circuit breaker / resilience | ❌      | No Resilience4j — Gmail API failures surface directly to the caller as tool errors                                                                                                              |                                                          |
 | Token refresh                | ❌      | `gmail.access-token` is a static OAuth2 token (env var); no refresh-token flow — must be rotated manually when it expires                                                                       |                                                          |
 
+</details>
+
 ---
 
 <a id="design-patterns-gof"></a>
 ## <span style="color:hsl(250,80%,58%)"><a name="h-00-design-patterns-gof"><img src="images/icons/heading/README/00-design-patterns-gof.svg" height="36" align="middle" alt="Design Patterns (GoF)"></a></span>
 
+<img src="images/tables/README/design-patterns-gof.webp" width="860" alt="Table: Design Patterns (GoF) (Facade, Builder, Factory Method, Observer, Singleton, Template Method, Chain of Responsibility, Command)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Design Patterns (GoF) -->
 | Pattern                     | Where                                                                                                                                              | Role                                                                                       |
 |-----------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------|
 | **Facade**                  | `GmailService`                                                                                                                                     | Hides Gmail REST API details (URIs, query params, error translation) behind simple methods |
@@ -71,9 +90,16 @@ Defined in `GmailMcpTools` as `@McpTool`-annotated methods, auto-registered by S
 | **Chain of Responsibility** | Servlet `FilterChain`                                                                                                                              | Auth → rate-limit → tools, each link handles or passes on                                  |
 | **Command**                 | `@McpTool` methods (`listEmails`, `sendEmail`, …) reified as MCP tool callbacks                                                                    | Tool invocations dispatched by name+arguments through the MCP runtime                      |
 
+</details>
+
 <a id="configuration"></a>
 ## <span style="color:hsl(27,80%,58%)"><a name="h-00-configuration"><img src="images/icons/heading/README/00-configuration.svg" height="36" align="middle" alt="Configuration"></a></span>
 
+<img src="images/tables/README/configuration.webp" width="860" alt="Table: Configuration (SERVER_PORT, GMAIL_ACCESS_TOKEN (gmail.access-token), gmail.api-base-url, gmail.user-id, gmail.default-page-size, MCP_AUTH_TOKEN (mcp.security.token), mcp.security.default-user, …)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Configuration -->
 | Property / Env Var                          | Default                                 | Description                                                       |
 |---------------------------------------------|-----------------------------------------|-------------------------------------------------------------------|
 | `SERVER_PORT`                               | `8086`                                  | HTTP port                                                         |
@@ -88,6 +114,8 @@ Defined in `GmailMcpTools` as `@McpTool`-annotated methods, auto-registered by S
 | `mcp.output.max-chars`                      | `8000`                                  | Max characters returned per tool before truncation                |
 | `OTEL_EXPORTER_OTLP_ENDPOINT`               | `http://localhost:4318`                 | OTLP traces endpoint (Tempo)                                      |
 | `TRACING_SAMPLING`                          | `1.0`                                   | Trace sampling probability                                        |
+
+</details>
 
 ---
 

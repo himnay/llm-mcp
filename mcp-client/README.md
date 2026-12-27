@@ -24,6 +24,11 @@ downstream server, each wrapped by `ResilientToolCallbackProvider` (per-server c
 only, timeout, audit). `ResilienceConfig` pre-creates a circuit breaker for all seven servers so their metrics exist from
 startup, and each tool is routed to its server's breaker from that server's own `tools/list` at boot:
 
+<img src="images/tables/README/mcp-server-connections.webp" width="700" alt="Table: MCP Server Connections (ticket, deployment, notification, hr, github, gmail, travel)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: MCP Server Connections -->
 | Connection name | URL                     | Downstream service                | Circuit breaker    |
 |-----------------|-------------------------|-----------------------------------|--------------------|
 | `ticket`        | `http://localhost:8081` | `mcp-server-ticket-service`       | `mcp-ticket`       |
@@ -33,6 +38,8 @@ startup, and each tool is routed to its server's breaker from that server's own 
 | `github`        | `http://localhost:8085` | `mcp-server-github-service`       | `mcp-github`       |
 | `gmail`         | `http://localhost:8086` | `mcp-server-gmail-service`        | `mcp-gmail`        |
 | `travel`        | `http://localhost:8087` | `mcp-server-travel-service`       | `mcp-travel`       |
+
+</details>
 
 `AppConfig` initialises each client individually at startup and skips servers that are down, so the model only ever
 sees tools from servers that are both configured *and* reachable at boot. The `ticket` connection currently exposes no
@@ -44,10 +51,17 @@ prompt is reachable via `PromptLoader`.
 <a id="chat-api"></a>
 ## <span style="color:hsl(314,80%,58%)"><a name="h-00-chat-api"><img src="images/icons/heading/README/00-chat-api.svg" height="36" align="middle" alt="Chat API"></a></span>
 
+<img src="images/tables/README/chat-api.webp" width="700" alt="Table: Chat API (POST, GET)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Chat API -->
 | Method | Path           | Body / params                               | Description                                                                                                                                                                             |
 |--------|----------------|---------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `POST` | `/chat`        | `{"message": "<user text>"}`                | Send a message; returns `{"response": "<assistant text>"}`. Supports `/promptName arg1 arg2` shorthand to expand a downstream MCP prompt before sending to the LLM (see `PromptLoader`) |
 | `GET`  | `/chat/stream` | `?conversationId=<id>&message=<user text>` | Server-sent events: one `token` event per chunk. The conversation is scoped to the acting user (`<user>:<conversationId>`), so one user cannot read another's memory                    |
+
+</details>
 
 Headers: `X-API-Key` is required (see [Security](#security) below). `X-User-Id` resolves the acting/conversation user
 (defaults to `assistant.default-user`); it reaches the MCP servers as `X-Acting-User` — including from tool calls that
@@ -58,6 +72,11 @@ run on the worker thread used for the per-tool timeout, and from the streaming e
 <a id="best-practices-applied"></a>
 ## <span style="color:hsl(92,80%,58%)"><a name="h-00-best-practices-applied"><img src="images/icons/heading/README/00-best-practices-applied.svg" height="36" align="middle" alt="Best Practices Applied"></a></span>
 
+<img src="images/tables/README/best-practices-applied.webp" width="671" alt="Table: Best Practices Applied (Centralised error handling, Input validation, Bearer token auth (outbound), Acting-user propagation, Rate limiting, Bounded tool-calling loops, Output / context-stuffing guard, Circuit …)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Best Practices Applied -->
 | Practice                        | Status | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |                                                                                                    |
 |---------------------------------|--------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------|
 | Centralised error handling      | ✅      | `GlobalExceptionHandler` (`@RestControllerAdvice`) — uniform `{status, error, message, details, timestamp}` body                                                                                                                                                                                                                                                                                                                                                                                                                                      |                                                                                                    |
@@ -83,11 +102,18 @@ run on the worker thread used for the per-tool timeout, and from the streaming e
 | API-key auth (inbound)          | ✅      | `SecurityConfig` requires `X-API-Key` on everything except `/actuator/health` and `/actuator/info` (constant-time compare); the app refuses to start with auth on and no key. `X-User-Id` is trusted as-is, so put the service behind a gateway that sets it                                                                                                                                                                                                                                                                                                                                                                               |                                                                                                    |
 | Non-root container / Dockerfile | ✅      | Multi-stage `Dockerfile`, runs as a non-root `spring` user — matches the MCP server modules                                                                                                                                                                                                                                                                                                                                                                                                                                                           |                                                                                                    |
 
+</details>
+
 ---
 
 <a id="design-patterns-gof"></a>
 ## <span style="color:hsl(229,80%,58%)"><a name="h-00-design-patterns-gof"><img src="images/icons/heading/README/00-design-patterns-gof.svg" height="36" align="middle" alt="Design Patterns (GoF)"></a></span>
 
+<img src="images/tables/README/design-patterns-gof.webp" width="851" alt="Table: Design Patterns (GoF) (Decorator, Proxy (protection), Mediator, Memento, Adapter, Facade, Factory Method, Builder, Chain of Responsibility, Interpreter (framework), Singleton)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Design Patterns (GoF) -->
 | Pattern                     | Where                                                                                           | Role                                                                                                                                    |
 |-----------------------------|-------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------|
 | **Decorator**               | `TruncatingToolCallback`, `CircuitBreakerToolCallback` (inside `ResilientToolCallbackProvider`) | Wrap a `ToolCallback` to add output truncation / circuit breaking without changing the wrapped tool                                     |
@@ -101,6 +127,8 @@ run on the worker thread used for the per-tool timeout, and from the streaming e
 | **Chain of Responsibility** | `RequestContextFilter` → rate limiter → controller                                              | Each link authenticates/limits or passes the request on                                                                                 |
 | **Interpreter** (framework) | `PromptTemplate` rendering `prompts/system.st`                                                  | StringTemplate grammar is parsed and evaluated to produce the system prompt                                                             |
 | **Singleton**               | All Spring beans                                                                                | One shared, stateless instance per container                                                                                            |
+
+</details>
 
 <a id="semantic-tool-selection-redis"></a>
 ## <span style="color:hsl(7,80%,58%)"><a name="h-00-semantic-tool-selection-redis"><img src="images/icons/heading/README/00-semantic-tool-selection-redis.svg" height="36" align="middle" alt="Semantic Tool Selection (Redis)"></a></span>
@@ -143,14 +171,26 @@ ToolCallbackProvider                     user query
 
 ### <span style="color:hsl(144,80%,58%)">Key components</span>
 
+<img src="images/tables/README/key-components.webp" width="700" alt="Table: Key components (ToolVectorIndex, SemanticToolSelector, RedisVectorStore (auto-configured by spring-ai-starter-vector-store-redis))">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Key components -->
 | Class                                                                          | Role                                                                                                                                                                                       |
 |--------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `ToolVectorIndex`                                                              | `@EventListener(ApplicationReadyEvent)` — on startup, embeds every `ToolCallback`'s name + description + input schema as a `Document` in the `tool_embeddings` Redis index                 |
 | `SemanticToolSelector`                                                         | Per-request: embeds the user query, calls `VectorStore.similaritySearch(topK)`, maps hit names back to `ToolCallback` objects; falls back to all tools if the vector store returns nothing |
 | `RedisVectorStore` (auto-configured by `spring-ai-starter-vector-store-redis`) | HNSW index (RediSearch), 1536-dimension OpenAI `text-embedding-3-small` embeddings, index name `tool_embeddings`                                                                           |
 
+</details>
+
 ### <span style="color:hsl(282,80%,58%)">Configuration</span>
 
+<img src="images/tables/README/configuration.webp" width="700" alt="Table: Configuration (assistant.tool-selector.top-k, spring.ai.openai.embedding.options.model, spring.ai.vectorstore.redis.initialize-schema, spring.ai.vectorstore.redis.index-name, …)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Configuration -->
 | Property                                        | Default                  | Description                                                          |
 |-------------------------------------------------|--------------------------|----------------------------------------------------------------------|
 | `assistant.tool-selector.top-k`                 | `10`                     | Number of tools retrieved per query                                  |
@@ -160,6 +200,8 @@ ToolCallbackProvider                     user query
 | `spring.ai.vectorstore.redis.prefix`            | `tool_embeddings:`       | Key prefix for documents stored in the index                         |
 | `spring.data.redis.host` / `REDIS_HOST`         | `localhost`              | Redis connection host                                                |
 | `spring.data.redis.port` / `REDIS_PORT`         | `6379`                   | Redis connection port                                                |
+
+</details>
 
 The Redis store's HNSW graph parameters (`spring.ai.vectorstore.redis.hnsw.m` /
 `ef-construction` / `ef-runtime`) are available but left at their library defaults; there is no
@@ -178,13 +220,19 @@ since rewriting applied Flyway history is out of scope for this change.
 <a id="configuration-1"></a>
 ## <span style="color:hsl(59,80%,50%)"><a name="h-00-configuration"><img src="images/icons/heading/README/00-configuration.svg" height="36" align="middle" alt="Configuration"></a></span>
 
+<img src="images/tables/README/property-env-var-default-description.webp" width="671" alt="Table: Property / Env Var, Default, Description (API_AUTH_ENABLED (assistant.security.enabled), API_KEY (assistant.security.api-key), DB_URL, DB_USERNAME, DB_PASSWORD, spring.ai.model.chat / .embedding, …)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
 | Property / Env Var                                       | Default                                                                                                                        | Description                                                                            |
 |----------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------|
 | `API_AUTH_ENABLED` (`assistant.security.enabled`)        | `true`                                                                                                                         | Require `X-API-Key` on every non-health endpoint                                       |
 | `API_KEY` (`assistant.security.api-key`)                 | *(none — required while auth is on)*                                                                                           | The key clients send in `X-API-Key`; startup fails if auth is on and this is empty     |
-| `DB_URL`                                                 | `jdbc:postgresql://localhost:5432/spring_ai`                                                                                   | PostgreSQL JDBC URL for conversation memory                                            |
-| `DB_USERNAME`                                            | `postgres`                                                                                                                     | DB username                                                                            |
-| `DB_PASSWORD`                                            | `postgres`                                                                                                                     | DB password                                                                            |
+| `POSTGRES_HOST`                                          | `localhost`                                                                                                                    | PostgreSQL host                                                                        |
+| `POSTGRES_PORT`                                          | `5432`                                                                                                                         | PostgreSQL port                                                                        |
+| `POSTGRES_DB`                                            | `postgres`                                                                                                                     | Database name                                                                          |
+| `POSTGRES_USER`                                          | `admin`                                                                                                                        | DB username                                                                            |
+| `POSTGRES_PASSWORD`                                      | `admin`                                                                                                                        | DB password                                                                            |
 | `spring.ai.model.chat` / `.embedding`                    | `ollama`                                                                                                                       | Chat/embedding provider: `ollama` (local, default) or `openai`                         |
 | `OLLAMA_BASE_URL` (`spring.ai.ollama.base-url`)          | `http://localhost:11434`                                                                                                       | Ollama endpoint (models `qwen3:4b` and `nomic-embed-text`)                             |
 | `OPENAI_API_KEY` (`spring.ai.openai.api-key`)            | *(empty)*                                                                                                                      | OpenAI API key — needed only with `spring.ai.model.chat=openai`                        |
@@ -201,6 +249,8 @@ since rewriting applied Flyway history is out of scope for this change.
 | `spring.ai.mcp.client.streamable-http.connections.*.url` | *(see table above)*                                                                                                            | Per-server downstream MCP base URLs                                                    |
 | `OTEL_EXPORTER_OTLP_ENDPOINT`                            | `http://localhost:4318`                                                                                                        | OTLP traces endpoint (Tempo)                                                           |
 | `TRACING_SAMPLING`                                       | `1.0`                                                                                                                          | Trace sampling probability                                                             |
+
+</details>
 
 
 <a id="security"></a>
@@ -237,7 +287,6 @@ services explicitly — a bare `docker compose up -d` resolves the root compose 
 ```bash
 cd mcp-client
 docker compose up -d postgres redis prometheus grafana   # :5432, :6379, :9090, :3000 (admin/admin)
-export DB_URL=jdbc:postgresql://localhost:5432/spring_ai
 export API_KEY=$(uuidgen)             # clients send it as X-API-Key
 export MCP_AUTH_TOKEN=$(uuidgen)      # must match the token configured on the downstream MCP servers
 ollama pull qwen3:4b && ollama pull nomic-embed-text   # default provider; or run with spring.ai.model.chat=openai + OPENAI_API_KEY

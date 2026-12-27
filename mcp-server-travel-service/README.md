@@ -13,16 +13,28 @@ Defined in `FlightMcpTools` as `@McpTool`-annotated methods, auto-registered by 
 (`McpServerAnnotationScannerAutoConfiguration`) — there is no `McpToolConfig` bean and no
 `MethodToolCallbackProvider`:
 
+<img src="images/tables/README/mcp-tools.webp" width="700" alt="Table: MCP Tools (searchFlights, getAirportInfo)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: MCP Tools -->
 | Tool name        | Type | Description                                                                                                                                                                                                                                                |
 |------------------|------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `searchFlights`  | READ | Search flights between two IATA airport codes for a date — returns airline, times, duration, stops, price, seat availability. Args: `originCode`, `destinationCode`, `departureDate` (yyyy-MM-dd), `adults` (1–9), `maxResults` (1–20, capped server-side) |
 | `getAirportInfo` | READ | Static lookup of common city/airport names → IATA codes (Dublin=DUB, Munich=MUC, …) to help the model pick the right code before calling `searchFlights`                                                                                                   |
+
+</details>
 
 ---
 
 <a id="best-practices-applied"></a>
 ## <span style="color:hsl(322,80%,58%)"><a name="h-00-best-practices-applied"><img src="images/icons/heading/README/00-best-practices-applied.svg" height="36" align="middle" alt="Best Practices Applied"></a></span>
 
+<img src="images/tables/README/best-practices-applied.webp" width="671" alt="Table: Best Practices Applied (Centralised error handling, Meaningful 404s, Input validation, Bearer token auth, Acting-user propagation, Rate limiting, Audit logging, Output truncation, OAuth2 token caching, HTTP …)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Best Practices Applied -->
 | Practice                     | Status | Notes                                                                                                                                                                      |                                  |
 |------------------------------|--------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------|
 | Centralised error handling   | ✅      | `GlobalExceptionHandler` (`@RestControllerAdvice`) — uniform `{status, error, message, details, timestamp}` body                                                           |                                  |
@@ -46,11 +58,18 @@ Defined in `FlightMcpTools` as `@McpTool`-annotated methods, auto-registered by 
 | Write-operation gating       | ➖      | N/A — both tools are read-only (no `enforceWriteGate` needed)                                                                                                              |                                  |
 | Circuit breaker / resilience | ❌      | No Resilience4j — Amadeus API failures (including rate limits / sandbox quotas) surface directly as tool errors                                                            |                                  |
 
+</details>
+
 ---
 
 <a id="design-patterns-gof"></a>
 ## <span style="color:hsl(100,80%,58%)"><a name="h-00-design-patterns-gof"><img src="images/icons/heading/README/00-design-patterns-gof.svg" height="36" align="middle" alt="Design Patterns (GoF)"></a></span>
 
+<img src="images/tables/README/design-patterns-gof.webp" width="860" alt="Table: Design Patterns (GoF) (Adapter, Proxy (caching), Facade, Factory Method, Builder, Singleton, Template Method, Chain of Responsibility, Command)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Design Patterns (GoF) -->
 | Pattern                     | Where                                                                                                                                             | Role                                                                                                    |
 |-----------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|
 | **Adapter**                 | `AmadeusFlightClient` + `amadeus.model` DTOs                                                                                                      | Adapts the Amadeus v2 flight-offers wire format to the domain types the tools consume                   |
@@ -63,9 +82,16 @@ Defined in `FlightMcpTools` as `@McpTool`-annotated methods, auto-registered by 
 | **Chain of Responsibility** | Servlet `FilterChain`                                                                                                                             | Auth → rate-limit → tools, each link handles or passes on                                               |
 | **Command**                 | `@McpTool` methods in `FlightMcpTools` reified as MCP tool callbacks                                                                              | Tool invocations dispatched by name+arguments through the MCP runtime                                   |
 
+</details>
+
 <a id="configuration"></a>
 ## <span style="color:hsl(237,80%,58%)"><a name="h-00-configuration"><img src="images/icons/heading/README/00-configuration.svg" height="36" align="middle" alt="Configuration"></a></span>
 
+<img src="images/tables/README/configuration.webp" width="860" alt="Table: Configuration (SERVER_PORT, AMADEUS_CLIENT_ID (amadeus.client-id), AMADEUS_CLIENT_SECRET (amadeus.client-secret), AMADEUS_BASE_URL (amadeus.base-url), AMADEUS_TIMEOUT_SECONDS (amadeus.timeout-seconds), …)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Configuration -->
 | Property / Env Var                                    | Default                        | Description                                         |
 |-------------------------------------------------------|--------------------------------|-----------------------------------------------------|
 | `SERVER_PORT`                                         | `8087`                         | HTTP port                                           |
@@ -79,6 +105,8 @@ Defined in `FlightMcpTools` as `@McpTool`-annotated methods, auto-registered by 
 | `mcp.output.max-chars`                                | `8000`                         | Max characters returned per tool before truncation  |
 | `OTEL_EXPORTER_OTLP_ENDPOINT`                         | `http://localhost:4318`        | OTLP traces endpoint (Tempo)                        |
 | `TRACING_SAMPLING`                                    | `1.0`                          | Trace sampling probability                          |
+
+</details>
 
 ---
 

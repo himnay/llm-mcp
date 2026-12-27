@@ -12,16 +12,28 @@ Defined in `NotificationTools` as `@McpTool`-annotated methods, auto-registered 
 (`McpServerAnnotationScannerAutoConfiguration`) — there is no `McpToolConfig` bean and no
 `MethodToolCallbackProvider`:
 
+<img src="images/tables/README/mcp-tools.webp" width="700" alt="Table: MCP Tools (getNotifications, sendNotification)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: MCP Tools -->
 | Tool name          | Type  | Description                                                                               |
 |--------------------|-------|-------------------------------------------------------------------------------------------|
 | `getNotifications` | READ  | Get all notifications                                                                     |
 | `sendNotification` | WRITE | Send a notification — `channel` (`INTERNAL`/`EMAIL`/`SLACK`), `recipient` team, `message` |
+
+</details>
 
 ---
 
 <a id="best-practices-applied"></a>
 ## <span style="color:hsl(207,80%,58%)"><a name="h-00-best-practices-applied"><img src="images/icons/heading/README/00-best-practices-applied.svg" height="36" align="middle" alt="Best Practices Applied"></a></span>
 
+<img src="images/tables/README/best-practices-applied.webp" width="671" alt="Table: Best Practices Applied (Centralised error handling, Meaningful 404s, Input validation, Bearer token auth, Acting-user propagation, Write-operation gating, Rate limiting, Audit logging, Output truncation, …)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Best Practices Applied -->
 | Practice                          | Status | Notes                                                                                                                                                                                                                                                                                                           |                                                     |
 |-----------------------------------|--------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------|
 | Centralised error handling        | ✅      | `GlobalExceptionHandler` (`@RestControllerAdvice`) — uniform `{status, error, message, details, timestamp}` body                                                                                                                                                                                                |                                                     |
@@ -44,11 +56,18 @@ Defined in `NotificationTools` as `@McpTool`-annotated methods, auto-registered 
 | Liveness/readiness probes         | ❌      | `management.endpoint.health.probes.enabled` not set (unlike HR/Gmail/GitHub/Deployment)                                                                                                                                                                                                                         |                                                     |
 | Circuit breaker / resilience      | ❌      | No Resilience4j — DB failures surface directly as tool errors                                                                                                                                                                                                                                                   |                                                     |
 
+</details>
+
 ---
 
 <a id="design-patterns-gof"></a>
 ## <span style="color:hsl(345,80%,58%)"><a name="h-00-design-patterns-gof"><img src="images/icons/heading/README/00-design-patterns-gof.svg" height="36" align="middle" alt="Design Patterns (GoF)"></a></span>
 
+<img src="images/tables/README/design-patterns-gof.webp" width="860" alt="Table: Design Patterns (GoF) (Strategy, Factory (registry), Singleton, Facade, Factory Method, Builder, Proxy, Template Method, Chain of Responsibility, Command)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Design Patterns (GoF) -->
 | Pattern                     | Where                                                                                                      | Role                                                                                                        |
 |-----------------------------|------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------|
 | **Strategy**                | `ChannelDeliveryStrategy` + `InternalDeliveryStrategy` / `EmailDeliveryStrategy` / `SlackDeliveryStrategy` | One delivery algorithm per channel; `NotificationService` is closed to modification when channels are added |
@@ -62,21 +81,32 @@ Defined in `NotificationTools` as `@McpTool`-annotated methods, auto-registered 
 | **Chain of Responsibility** | Servlet `FilterChain`                                                                                      | Auth → rate-limit → tools, each link handles or passes on                                                   |
 | **Command**                 | `@McpTool` methods (`getNotifications`, `sendNotification`) reified as MCP tool callbacks                  | Tool invocations dispatched by name+arguments through the MCP runtime                                       |
 
+</details>
+
 <a id="configuration"></a>
 ## <span style="color:hsl(122,80%,58%)"><a name="h-00-configuration"><img src="images/icons/heading/README/00-configuration.svg" height="36" align="middle" alt="Configuration"></a></span>
 
+<img src="images/tables/README/configuration.webp" width="860" alt="Table: Configuration (SERVER_PORT, POSTGRES_HOST, POSTGRES_PORT, POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD, MCP_AUTH_TOKEN (mcp.security.token), mcp.security.default-user, mcp.security.require-user-for-writes, mcp.security.rate-limit-per-minute, …)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Configuration -->
 | Property / Env Var                      | Default                                      | Description                                                 |
 |-----------------------------------------|----------------------------------------------|-------------------------------------------------------------|
 | `SERVER_PORT`                           | `8083`                                       | HTTP port                                                   |
-| `DB_URL`                                | `jdbc:postgresql://localhost:5432/spring_ai` | PostgreSQL JDBC URL                                         |
-| `DB_USERNAME`                           | `postgres`                                   | DB username                                                 |
-| `DB_PASSWORD`                           | `postgres`                                   | DB password                                                 |
+| `POSTGRES_HOST`                         | `localhost`                                  | PostgreSQL host                                             |
+| `POSTGRES_PORT`                         | `5432`                                       | PostgreSQL port                                             |
+| `POSTGRES_DB`                           | `postgres`                                   | Database name                                               |
+| `POSTGRES_USER`                         | `admin`                                      | DB username                                                 |
+| `POSTGRES_PASSWORD`                     | `admin`                                      | DB password                                                 |
 | `MCP_AUTH_TOKEN` (`mcp.security.token`) | *(empty → insecure dev mode)*                | Shared bearer token required from MCP clients               |
 | `mcp.security.default-user`             | `system`                                     | Fallback acting user when `X-Acting-User` is absent         |
 | `mcp.security.require-user-for-writes`  | `false`                                      | Reject `sendNotification` from the default user when `true` |
 | `mcp.security.rate-limit-per-minute`    | `120`                                        | Per-user fixed-window request cap                           |
 | `OTEL_EXPORTER_OTLP_ENDPOINT`           | `http://localhost:4318`                      | OTLP traces endpoint (Tempo)                                |
 | `TRACING_SAMPLING`                      | `1.0`                                        | Trace sampling probability                                  |
+
+</details>
 
 ---
 
@@ -86,7 +116,6 @@ Defined in `NotificationTools` as `@McpTool`-annotated methods, auto-registered 
 ```bash
 cd mcp-server-notification-service
 docker compose up -d postgres   # PostgreSQL only (resolves the root compose file) — no other MCP-server dependency
-export DB_URL=jdbc:postgresql://localhost:5432/spring_ai
 export MCP_AUTH_TOKEN=$(uuidgen)
 ./mvnw spring-boot:run       # :8083
 ```

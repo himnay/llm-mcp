@@ -13,6 +13,11 @@ Twelve plain tools are defined in `GitHubMcpTools` as `@McpTool`-annotated metho
 MCP annotation scanner (`McpServerAnnotationScannerAutoConfiguration`) — there is no `McpToolConfig` bean and no
 `MethodToolCallbackProvider`:
 
+<img src="images/tables/README/mcp-tools.webp" width="860" alt="Table: MCP Tools (getRepository, getCommitHistory, getCommitMetrics, listBranches, getPullRequests, getIssues, getContributors, getWorkflowRuns, getReleases, searchRepositories, getCodeFrequency, createIssue)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: MCP Tools -->
 | Tool name            | Type  | Description                                                                |
 |----------------------|-------|----------------------------------------------------------------------------|
 | `getRepository`      | READ  | Repository metadata — stars, forks, language, default branch, visibility   |
@@ -28,14 +33,22 @@ MCP annotation scanner (`McpServerAnnotationScannerAutoConfiguration`) — there
 | `getCodeFrequency`   | READ  | Weekly additions/deletions ("code frequency") stats                        |
 | `createIssue`        | WRITE | Create an issue (title, body, labels) — gated by `require-user-for-writes` |
 
+</details>
+
 A thirteenth tool, `summarizeRepositoryHealth`, is defined separately in `GitHubAiInsightsTools` (split out because
 it injects `McpSyncRequestContext`, which only plain-tool-free classes can do cleanly). Instead of calling
 `api.github.com` itself, it calls `ctx.sample(...)` — **MCP sampling** — asking the *connected client's* LLM to
 write a narrative health summary from data the tool gathers, so the server never needs its own model API key:
 
+<img src="images/tables/README/tool-name-type-description.webp" width="700" alt="Table: Tool name, Type, Description (summarizeRepositoryHealth)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
 | Tool name                   | Type | Description                                                                                                                                                   |
 |-----------------------------|------|---------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `summarizeRepositoryHealth` | READ | Gathers repo metadata, recent commits, open PR/issue counts, then uses MCP sampling (`ctx.sample(...)`) to have the client's LLM write a prose health summary |
+
+</details>
 
 On the client, `McpSamplingHandler` (`@McpSampling(clients = "github")`) receives the resulting
 `McpSchema.CreateMessageRequest`, runs it through the same `ChatModel` that powers `/chat`, and returns a
@@ -51,6 +64,11 @@ server. Because this requires a stateful session, it only works because this ser
 <a id="best-practices-applied"></a>
 ## <span style="color:hsl(294,80%,58%)"><a name="h-00-best-practices-applied"><img src="images/icons/heading/README/00-best-practices-applied.svg" height="36" align="middle" alt="Best Practices Applied"></a></span>
 
+<img src="images/tables/README/best-practices-applied.webp" width="671" alt="Table: Best Practices Applied (Centralised error handling, Meaningful 404s, Input validation, Bearer token auth, Acting-user propagation, Write-operation gating, Rate limiting, Audit logging, Output truncation, …)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Best Practices Applied -->
 | Practice                     | Status | Notes                                                                                                                                                                                                                                                     |                                                                  |
 |------------------------------|--------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------|
 | Centralised error handling   | ✅      | `GlobalExceptionHandler` (`@RestControllerAdvice`) — uniform `{status, error, message, details, timestamp}` body                                                                                                                                          |                                                                  |
@@ -73,11 +91,18 @@ server. Because this requires a stateful session, it only works because this ser
 | Circuit breaker / resilience | ❌      | No Resilience4j *in this server*; the client-side `ResilientToolCallbackProvider` wraps every tool call to this server from the caller's side (circuit breaker `mcp-github`)                                                                              |                                                                  |
 | Caching                      | ✅      | Every `GitHubService` method is `@Cacheable(value = "github", key = "...")`; `GitHubClientConfig` is `@EnableCaching` with a `RedisCacheManager` — repeated queries for the same repo/params are served from Redis instead of re-hitting `api.github.com` |                                                                  |
 
+</details>
+
 ---
 
 <a id="design-patterns-gof"></a>
 ## <span style="color:hsl(71,80%,58%)"><a name="h-00-design-patterns-gof"><img src="images/icons/heading/README/00-design-patterns-gof.svg" height="36" align="middle" alt="Design Patterns (GoF)"></a></span>
 
+<img src="images/tables/README/design-patterns-gof.webp" width="738" alt="Table: Design Patterns (GoF) (Template Method, Command, Proxy, Facade, Builder, Factory Method, Observer, Singleton, Template Method (framework), Chain of Responsibility)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Design Patterns (GoF) -->
 | Pattern                         | Where                                                                                                                                                                                   | Role                                                                                                                                                                          |
 |---------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | **Template Method**             | `ToolExecutionTemplate` (`executeRead` / `executeWrite`)                                                                                                                                | The invariant tool-execution skeleton — resolve acting user, enforce write gate, audit log, cap output — is defined once; each `@Tool` method supplies only the business call |
@@ -91,9 +116,16 @@ server. Because this requires a stateful session, it only works because this ser
 | **Template Method** (framework) | `McpAuthFilter extends OncePerRequestFilter`                                                                                                                                            | Framework skeleton calls `doFilterInternal` hooks                                                                                                                             |
 | **Chain of Responsibility**     | Servlet `FilterChain`                                                                                                                                                                   | Auth → rate-limit → tools, each link handles or passes on                                                                                                                     |
 
+</details>
+
 <a id="configuration"></a>
 ## <span style="color:hsl(209,80%,58%)"><a name="h-00-configuration"><img src="images/icons/heading/README/00-configuration.svg" height="36" align="middle" alt="Configuration"></a></span>
 
+<img src="images/tables/README/configuration.webp" width="860" alt="Table: Configuration (SERVER_PORT, GITHUB_TOKEN (github.token), github.api-base-url, github.default-page-size, MCP_AUTH_TOKEN (mcp.security.token), mcp.security.default-user, mcp.security.require-user-for-writes, …)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Configuration -->
 | Property / Env Var                      | Default                       | Description                                                                       |
 |-----------------------------------------|-------------------------------|-----------------------------------------------------------------------------------|
 | `SERVER_PORT`                           | `8085`                        | HTTP port                                                                         |
@@ -107,6 +139,8 @@ server. Because this requires a stateful session, it only works because this ser
 | `mcp.output.max-chars`                  | `8000`                        | Max characters returned per read tool before truncation (`OutputSizeCapUtil`)     |
 | `OTEL_EXPORTER_OTLP_ENDPOINT`           | `http://localhost:4318`       | OTLP traces endpoint (Tempo)                                                      |
 | `TRACING_SAMPLING`                      | `1.0`                         | Trace sampling probability                                                        |
+
+</details>
 
 ---
 

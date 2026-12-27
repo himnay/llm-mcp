@@ -12,16 +12,28 @@ Defined in `HrMcpTools` as `@McpTool`-annotated methods, auto-registered by Spri
 (`McpServerAnnotationScannerAutoConfiguration`) — there is no `McpToolConfig` bean and no
 `MethodToolCallbackProvider`:
 
+<img src="images/tables/README/mcp-tools.webp" width="700" alt="Table: MCP Tools (applyLeave, findReplacement)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: MCP Tools -->
 | Tool name         | Type  | Description                                                       |
 |-------------------|-------|-------------------------------------------------------------------|
 | `applyLeave`      | WRITE | Apply leave for a user on a specific ISO-8601 date (`yyyy-MM-dd`) |
 | `findReplacement` | READ  | Find an available replacement employee for a user on a given date |
+
+</details>
 
 ---
 
 <a id="best-practices-applied"></a>
 ## <span style="color:hsl(17,80%,58%)"><a name="h-00-best-practices-applied"><img src="images/icons/heading/README/00-best-practices-applied.svg" height="36" align="middle" alt="Best Practices Applied"></a></span>
 
+<img src="images/tables/README/best-practices-applied.webp" width="671" alt="Table: Best Practices Applied (Centralised error handling, Meaningful 404s, Input validation, Bearer token auth, Acting-user propagation, Write-operation gating, Rate limiting, Audit logging, Output truncation, …)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Best Practices Applied -->
 | Practice                     | Status | Notes                                                                                                                         |                                  |
 |------------------------------|--------|-------------------------------------------------------------------------------------------------------------------------------|----------------------------------|
 | Centralised error handling   | ✅      | `GlobalExceptionHandler` (`@RestControllerAdvice`) — uniform `{status, error, message, details, timestamp}` body              |                                  |
@@ -45,11 +57,18 @@ Defined in `HrMcpTools` as `@McpTool`-annotated methods, auto-registered by Spri
 | Non-root container           | ✅      | Multi-stage Dockerfile runs as a dedicated system user on a `jre`-only runtime image                                          |                                  |
 | Circuit breaker / resilience | ❌      | No Resilience4j — DB/downstream failures surface directly as tool errors                                                      |                                  |
 
+</details>
+
 ---
 
 <a id="design-patterns-gof"></a>
 ## <span style="color:hsl(155,80%,58%)"><a name="h-00-design-patterns-gof"><img src="images/icons/heading/README/00-design-patterns-gof.svg" height="36" align="middle" alt="Design Patterns (GoF)"></a></span>
 
+<img src="images/tables/README/design-patterns-gof.webp" width="860" alt="Table: Design Patterns (GoF) (Singleton, Facade, Factory Method, Proxy, Template Method, Chain of Responsibility, Command)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Design Patterns (GoF) -->
 | Pattern                     | Where                                                                                                                                              | Role                                                                                  |
 |-----------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
 | **Singleton**               | All Spring beans (`HRService`, `McpAuthFilter`, `RateLimiter`, properties)                                                                         | One shared, stateless instance per container                                          |
@@ -60,15 +79,24 @@ Defined in `HrMcpTools` as `@McpTool`-annotated methods, auto-registered by Spri
 | **Chain of Responsibility** | Servlet `FilterChain` (`McpAuthFilter` → MVC)                                                                                                      | Each filter handles or passes the request along                                       |
 | **Command**                 | `@McpTool` methods (`applyLeave`, `findReplacement`) reified as MCP tool callbacks                                                                 | Tool invocations dispatched by name+arguments through the MCP runtime                 |
 
+</details>
+
 <a id="configuration"></a>
 ## <span style="color:hsl(292,80%,58%)"><a name="h-00-configuration"><img src="images/icons/heading/README/00-configuration.svg" height="36" align="middle" alt="Configuration"></a></span>
 
+<img src="images/tables/README/configuration.webp" width="860" alt="Table: Configuration (SERVER_PORT, POSTGRES_HOST, POSTGRES_PORT, POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD, MCP_AUTH_TOKEN (mcp.security.token), mcp.security.default-user, mcp.security.require-user-for-writes, mcp.security.rate-limit-per-minute, …)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Configuration -->
 | Property / Env Var                      | Default                                      | Description                                           |
 |-----------------------------------------|----------------------------------------------|-------------------------------------------------------|
 | `SERVER_PORT`                           | `8084`                                       | HTTP port                                             |
-| `DB_URL`                                | `jdbc:postgresql://localhost:5432/spring_ai` | PostgreSQL JDBC URL                                   |
-| `DB_USERNAME`                           | `postgres`                                   | DB username                                           |
-| `DB_PASSWORD`                           | `postgres`                                   | DB password                                           |
+| `POSTGRES_HOST`                         | `localhost`                                  | PostgreSQL host                                       |
+| `POSTGRES_PORT`                         | `5432`                                       | PostgreSQL port                                       |
+| `POSTGRES_DB`                           | `postgres`                                   | Database name                                         |
+| `POSTGRES_USER`                         | `admin`                                      | DB username                                           |
+| `POSTGRES_PASSWORD`                     | `admin`                                      | DB password                                           |
 | `MCP_AUTH_TOKEN` (`mcp.security.token`) | *(empty → insecure dev mode)*                | Shared bearer token required from MCP clients         |
 | `mcp.security.default-user`             | `system`                                     | Fallback acting user when `X-Acting-User` is absent   |
 | `mcp.security.require-user-for-writes`  | `false`                                      | Reject `applyLeave` from the default user when `true` |
@@ -77,6 +105,8 @@ Defined in `HrMcpTools` as `@McpTool`-annotated methods, auto-registered by Spri
 | `OTEL_EXPORTER_OTLP_ENDPOINT`           | `http://localhost:4318`                      | OTLP traces endpoint (Tempo)                          |
 | `TRACING_SAMPLING`                      | `1.0`                                        | Trace sampling probability                            |
 
+</details>
+
 ---
 
 <a id="running-in-isolation"></a>
@@ -84,8 +114,7 @@ Defined in `HrMcpTools` as `@McpTool`-annotated methods, auto-registered by Spri
 
 ```bash
 cd mcp-server-hr-service
-docker compose up -d         # starts a dedicated llm-postgres (:5432, db spring_ai)
-export DB_URL=jdbc:postgresql://localhost:5432/spring_ai
+docker compose up -d         # starts a dedicated llm-postgres (:5432, db postgres)
 export MCP_AUTH_TOKEN=$(uuidgen)
 ./mvnw spring-boot:run       # :8084
 ```

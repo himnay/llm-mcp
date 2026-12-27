@@ -46,7 +46,7 @@ backed by PostgreSQL; Travel, GitHub and Gmail wrap external APIs (Amadeus, GitH
        │               │               │                   │
        └───────────────┴───────────────┴───────────────────┘
                                ▼
-                     PostgreSQL (spring_ai DB)
+                     PostgreSQL (postgres DB)
                   (separate Flyway schema per service)
 ```
 
@@ -146,6 +146,11 @@ to `CS`, which the LLM relays to the user instead of the call ever reaching the 
 <a id="modules"></a>
 ## <span style="color:hsl(214,80%,58%)">2. 🏗️ <a name="h-02-modules"><img src="images/icons/heading/README/02-modules.svg" height="36" align="middle" alt="Modules"></a></span>
 
+<img src="images/tables/README/modules.webp" width="860" alt="Table: Modules (mcp-client, mcp-server-ticket-service, mcp-server-deployment-service, mcp-server-notification-service, mcp-server-hr-service, mcp-server-github-service, mcp-server-gmail-service, …)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Modules -->
 | Directory                         | Port | Role       | MCP protocol | Spring App Name        |
 |-----------------------------------|------|------------|--------------|------------------------|
 | `mcp-client`                      | 8080 | MCP client | —            | `ai-mcp-server`        |
@@ -157,6 +162,8 @@ to `CS`, which the LLM relays to the user instead of the call ever reaching the 
 | `mcp-server-gmail-service`        | 8086 | MCP server | STREAMABLE   | `gmail-service`        |
 | `mcp-server-travel-service`       | 8087 | MCP server | STATELESS    | `travel-service`       |
 
+</details>
+
 ---
 
 <a id="tech-stack"></a>
@@ -164,6 +171,11 @@ to `CS`, which the LLM relays to the user instead of the call ever reaching the 
 
 All modules share the same stack:
 
+<img src="images/tables/README/all-modules-share-the-same-stack.webp" width="700" alt="Table: All modules share the same stack (Language, Framework, Web, AI / MCP, Persistence, Validation, Observability, Build)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: All modules share the same stack -->
 | Concern       | Technology                                                                    |
 |---------------|-------------------------------------------------------------------------------|
 | Language      | Java 27                                                                       |
@@ -174,6 +186,8 @@ All modules share the same stack:
 | Validation    | Jakarta Bean Validation                                                       |
 | Observability | Spring Boot Actuator + Micrometer + Prometheus + OTLP Tracing → Grafana Tempo |
 | Build         | Maven (each module has its own `./mvnw` wrapper)                              |
+
+</details>
 
 > **Build note:** all eight modules (the seven MCP servers plus `mcp-client`) build on Java 27 with Spring Boot 4.1.2
 > and the Spring AI 2.0.2 BOM, inherited from `super-pom` 1.2.2 / `learning-bom` 3.1.1 — no module overrides
@@ -187,15 +201,22 @@ All modules share the same stack:
 <a id="shared-database"></a>
 ## <span style="color:hsl(129,80%,58%)">4. 🗄️ <a name="h-04-shared-database"><img src="images/icons/heading/README/04-shared-database.svg" height="36" align="middle" alt="Shared Database"></a></span>
 
-All services connect to the **same** PostgreSQL instance (`spring_ai` database by default). Isolation is achieved via
+All services connect to the **same** PostgreSQL instance (`postgres` database by default). Isolation is achieved via
 separate Flyway schema-history tables per service:
 
+<img src="images/tables/README/shared-database.webp" width="700" alt="Table: Shared Database (hr-service, ticket-service, deployment-service, notification-service)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Shared Database -->
 | Service              | Flyway history table                 |
 |----------------------|--------------------------------------|
 | hr-service           | `flyway_schema_history_hr`           |
 | ticket-service       | `flyway_schema_history_ticket`       |
 | deployment-service   | `flyway_schema_history_deployment`   |
 | notification-service | `flyway_schema_history_notification` |
+
+</details>
 
 ---
 
@@ -264,9 +285,16 @@ calls to the downstream MCP servers over Streamable HTTP.
 
 ### <span style="color:hsl(287,80%,58%)">REST API</span>
 
+<img src="images/tables/README/rest-api.webp" width="700" alt="Table: REST API (POST)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: REST API -->
 | Method | Path    | Body                 | Description                     |
 |--------|---------|----------------------|---------------------------------|
 | `POST` | `/chat` | `{"message": "..."}` | Send a message to the assistant |
+
+</details>
 
 ### <span style="color:hsl(64,80%,50%)">MCP server connections</span>
 
@@ -274,6 +302,11 @@ Declared under `spring.ai.mcp.client.streamable-http.connections` in
 `mcp-client/src/main/resources/application.yaml`. As currently checked in, only two entries are actually
 uncommented — the rest exist in the same file as commented-out templates:
 
+<img src="images/tables/README/mcp-server-connections.webp" width="700" alt="Table: MCP server connections (deployment, github, hr, ticket, notification, gmail, travel)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: MCP server connections -->
 | Server         | URL                     | Status (as shipped) |
 |----------------|-------------------------|---------------------|
 | `deployment`   | `http://localhost:8082` | ✅ Active            |
@@ -284,12 +317,19 @@ uncommented — the rest exist in the same file as commented-out templates:
 | `gmail`        | `http://localhost:8086` | ✅ Active            |
 | `travel`       | `http://localhost:8087` | ✅ Active            |
 
+</details>
+
 Uncomment (or add) a server's block and restart `mcp-client` to bring it into the live tool set — `AppConfig`
 picks up whatever `List<McpSyncClient>` Spring AI auto-configures from this file, initializes each reachable one, and
 skips (with a warning) any that refuse to connect.
 
 ### <span style="color:hsl(202,80%,58%)">`assistant.*` configuration properties</span>
 
+<img src="images/tables/README/assistant-configuration-properties.webp" width="860" alt="Table: Assistant.* configuration properties (assistant.name, assistant.default-user, assistant.mcp-auth-token, assistant.memory-window, assistant.max-tool-iterations, assistant.max-tool-result-chars, …)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Assistant.* configuration properties -->
 | Property                          | Default                   | Description                                               |
 |-----------------------------------|---------------------------|-----------------------------------------------------------|
 | `assistant.name`                  | `Enterprise AI Assistant` | Display name / persona                                    |
@@ -302,6 +342,8 @@ skips (with a warning) any that refuse to connect.
 | `assistant.write-tool-keywords`   | apply, create, update, …  | Leading verbs that classify a tool as a write (no retry)  |
 | `assistant.sensitive-words`       | *(empty)*                 | Words that are masked before being sent to the model      |
 
+</details>
+
 ---
 
 <a id="hr-service--mcp-server-hr-service-8084"></a>
@@ -311,12 +353,23 @@ Manages employee leave and replacement lookups.
 
 ### <span style="color:hsl(117,80%,58%)">MCP Tools</span>
 
+<img src="images/tables/README/mcp-tools.webp" width="700" alt="Table: MCP Tools (applyLeave, findReplacement)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: MCP Tools -->
 | Tool name         | Description                                                     |
 |-------------------|-----------------------------------------------------------------|
 | `applyLeave`      | Apply leave for a user on a specific ISO-8601 date (yyyy-MM-dd) |
 | `findReplacement` | Find a replacement employee for a user on a specific date       |
 
+</details>
+
 ### <span style="color:hsl(254,80%,58%)">REST API</span>
+
+<img src="images/tables/README/method-path-description.webp" width="700" alt="Table: Method, Path, Description (POST, GET, GET)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
 
 | Method | Path                         | Description                      |
 |--------|------------------------------|----------------------------------|
@@ -324,18 +377,34 @@ Manages employee leave and replacement lookups.
 | `GET`  | `/hr/leave/{username}`       | Check whether a user is on leave |
 | `GET`  | `/hr/replacement/{username}` | Find an available replacement    |
 
+</details>
+
 ### <span style="color:hsl(32,80%,58%)">Environment Variables</span>
 
+<img src="images/tables/README/environment-variables.webp" width="700" alt="Table: Environment Variables (SERVER_PORT, POSTGRES_HOST, POSTGRES_PORT, POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD, MCP_AUTH_TOKEN)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Environment Variables -->
 | Variable         | Default                                      |
 |------------------|----------------------------------------------|
 | `SERVER_PORT`    | `8084`                                       |
-| `DB_URL`         | `jdbc:postgresql://localhost:5432/spring_ai` |
-| `DB_USERNAME`    | `postgres`                                   |
-| `DB_PASSWORD`    | `postgres`                                   |
+| `POSTGRES_HOST`  | `localhost`                                  |
+| `POSTGRES_PORT`  | `5432`                                       |
+| `POSTGRES_DB`    | `postgres`                                   |
+| `POSTGRES_USER`  | `admin`                                      |
+| `POSTGRES_PASSWORD` | `admin`                                      |
 | `MCP_AUTH_TOKEN` | *(empty → insecure dev mode)*                |
+
+</details>
 
 ### <span style="color:hsl(169,80%,58%)">`mcp.security.*` properties</span>
 
+<img src="images/tables/README/mcp-security-properties.webp" width="700" alt="Table: Mcp.security.* properties (mcp.security.token, mcp.security.default-user, mcp.security.require-user-for-writes, mcp.security.rate-limit-per-minute, mcp.output.max-chars)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Mcp.security.* properties -->
 | Property                               | Default   | Description                                              |
 |----------------------------------------|-----------|----------------------------------------------------------|
 | `mcp.security.token`                   | *(empty)* | Shared bearer token; blank = auth disabled (WARN logged) |
@@ -343,6 +412,8 @@ Manages employee leave and replacement lookups.
 | `mcp.security.require-user-for-writes` | `false`   | Reject write tools if acting user is the default         |
 | `mcp.security.rate-limit-per-minute`   | `120`     | Fixed-window per-user request cap                        |
 | `mcp.output.max-chars`                 | `8000`    | Tool response max chars (excess truncated)               |
+
+</details>
 
 ---
 
@@ -357,6 +428,11 @@ them was ever committed). The table is aspirational; see
 
 ### <span style="color:hsl(84,80%,58%)">MCP Tools & Prompts</span>
 
+<img src="images/tables/README/mcp-tools-prompts.webp" width="700" alt="Table: MCP Tools &amp; Prompts (createTicket, getTickets, getTicket, updateTicketStatus, assignTicket, analyze-tickets)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: MCP Tools & Prompts -->
 | Name                 | Type                           | Description                                              |
 |----------------------|--------------------------------|----------------------------------------------------------|
 | `createTicket`       | ⚠️ REST only — not an MCP tool | Create a ticket (title, description, priority, assignee) |
@@ -366,7 +442,13 @@ them was ever committed). The table is aspirational; see
 | `assignTicket`       | ⚠️ REST only — not an MCP tool | Assign a ticket to an employee                           |
 | `analyze-tickets`    | Prompt                         | Returns a pre-built prompt summarising open ticket load  |
 
+</details>
+
 ### <span style="color:hsl(222,80%,58%)">REST API</span>
+
+<img src="images/tables/README/method-path-description-2.webp" width="700" alt="Table: Method, Path, Description (POST, GET, GET, PUT, PUT)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
 
 | Method | Path                   | Description              |
 |--------|------------------------|--------------------------|
@@ -376,15 +458,25 @@ them was ever committed). The table is aspirational; see
 | `PUT`  | `/tickets/{id}/status` | Update a ticket's status |
 | `PUT`  | `/tickets/{id}/assign` | Assign a ticket          |
 
+</details>
+
 ### <span style="color:hsl(359,80%,58%)">Environment Variables</span>
+
+<img src="images/tables/README/variable-default.webp" width="700" alt="Table: Variable, Default (SERVER_PORT, POSTGRES_HOST, POSTGRES_PORT, POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD, MCP_AUTH_TOKEN)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
 
 | Variable         | Default                                      |
 |------------------|----------------------------------------------|
 | `SERVER_PORT`    | `8081`                                       |
-| `DB_URL`         | `jdbc:postgresql://localhost:5432/spring_ai` |
-| `DB_USERNAME`    | `postgres`                                   |
-| `DB_PASSWORD`    | `postgres`                                   |
+| `POSTGRES_HOST`  | `localhost`                                  |
+| `POSTGRES_PORT`  | `5432`                                       |
+| `POSTGRES_DB`    | `postgres`                                   |
+| `POSTGRES_USER`  | `admin`                                      |
+| `POSTGRES_PASSWORD` | `admin`                                      |
 | `MCP_AUTH_TOKEN` | *(empty → insecure dev mode)*                |
+
+</details>
 
 `mcp.security.*` properties are the same as HR Service (no `mcp.output.max-chars`).
 
@@ -399,6 +491,10 @@ currently protected by **OAuth 2.1 via Keycloak** instead of the shared bearer t
 
 ### <span style="color:hsl(274,80%,58%)">MCP Tools</span>
 
+<img src="images/tables/README/tool-name-description.webp" width="700" alt="Table: Tool name, Description (getDeployments, getDeployment, createDeployment, assignOwner, rescheduleDeployment, cancelDeployment, executeDeployment)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
 | Tool name              | Description                                                                                                                                                                                                                                                                                                                                          |
 |------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `getDeployments`       | Get all deployments                                                                                                                                                                                                                                                                                                                                  |
@@ -409,7 +505,13 @@ currently protected by **OAuth 2.1 via Keycloak** instead of the shared bearer t
 | `cancelDeployment`     | Cancel a deployment by id                                                                                                                                                                                                                                                                                                                            |
 | `executeDeployment`    | Execute (simulate) a scheduled deployment now, streaming MCP progress notifications through validate/deploy/verify stages; PROD deployments additionally require interactive confirmation from the connected client via MCP elicitation (`DeploymentInteractiveTools`, separate from the other six tools because it injects `McpSyncRequestContext`) |
 
+</details>
+
 ### <span style="color:hsl(52,80%,50%)">REST API</span>
+
+<img src="images/tables/README/method-path-description-3.webp" width="700" alt="Table: Method, Path, Description (GET, GET, POST, PUT, PUT, PUT)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
 
 | Method | Path                           | Description           |
 |--------|--------------------------------|-----------------------|
@@ -420,17 +522,27 @@ currently protected by **OAuth 2.1 via Keycloak** instead of the shared bearer t
 | `PUT`  | `/deployments/{id}/reschedule` | Reschedule            |
 | `PUT`  | `/deployments/{id}/cancel`     | Cancel                |
 
+</details>
+
 ### <span style="color:hsl(189,80%,58%)">Environment Variables</span>
+
+<img src="images/tables/README/variable-default-2.webp" width="700" alt="Table: Variable, Default (SERVER_PORT, POSTGRES_HOST, POSTGRES_PORT, POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD, MCP_AUTH_TOKEN, MCP_OAUTH2_ENABLED, MCP_OAUTH2_ISSUER_URI)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
 
 | Variable                | Default                                              |
 |-------------------------|------------------------------------------------------|
 | `SERVER_PORT`           | `8082`                                               |
-| `DB_URL`                | `jdbc:postgresql://localhost:5432/spring_ai`         |
-| `DB_USERNAME`           | `postgres`                                           |
-| `DB_PASSWORD`           | `postgres`                                           |
+| `POSTGRES_HOST`         | `localhost`                                          |
+| `POSTGRES_PORT`         | `5432`                                               |
+| `POSTGRES_DB`           | `postgres`                                           |
+| `POSTGRES_USER`         | `admin`                                              |
+| `POSTGRES_PASSWORD`     | `admin`                                              |
 | `MCP_AUTH_TOKEN`        | *(shared token, used when OAuth2 is off)*            |
 | `MCP_OAUTH2_ENABLED`    | `false` — OAuth2 off; behaves like the other servers |
 | `MCP_OAUTH2_ISSUER_URI` | `http://localhost:8180/realms/org-mcp`               |
+
+</details>
 
 **Auth flag:** by default (`MCP_OAUTH2_ENABLED=false`) this service is protected exactly like the
 other MCP servers — the shared `MCP_AUTH_TOKEN` bearer via `McpAuthFilter`, open when that is empty.
@@ -450,27 +562,47 @@ Sends and lists notifications across channels (INTERNAL, EMAIL, SLACK).
 
 ### <span style="color:hsl(104,80%,58%)">MCP Tools</span>
 
+<img src="images/tables/README/tool-name-description-2.webp" width="700" alt="Table: Tool name, Description (getNotifications, sendNotification)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
 | Tool name          | Description                                       |
 |--------------------|---------------------------------------------------|
 | `getNotifications` | Get all notifications                             |
 | `sendNotification` | Send a notification (channel, recipient, message) |
 
+</details>
+
 ### <span style="color:hsl(242,80%,58%)">REST API</span>
+
+<img src="images/tables/README/method-path-description-4.webp" width="700" alt="Table: Method, Path, Description (POST, GET)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
 
 | Method | Path             | Description                                             |
 |--------|------------------|---------------------------------------------------------|
 | `POST` | `/notifications` | Send a notification (`channel`, `recipient`, `message`) |
 | `GET`  | `/notifications` | List all notifications                                  |
 
+</details>
+
 ### <span style="color:hsl(19,80%,58%)">Environment Variables</span>
+
+<img src="images/tables/README/variable-default-3.webp" width="700" alt="Table: Variable, Default (SERVER_PORT, POSTGRES_HOST, POSTGRES_PORT, POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD, MCP_AUTH_TOKEN)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
 
 | Variable         | Default                                      |
 |------------------|----------------------------------------------|
 | `SERVER_PORT`    | `8083`                                       |
-| `DB_URL`         | `jdbc:postgresql://localhost:5432/spring_ai` |
-| `DB_USERNAME`    | `postgres`                                   |
-| `DB_PASSWORD`    | `postgres`                                   |
+| `POSTGRES_HOST`  | `localhost`                                  |
+| `POSTGRES_PORT`  | `5432`                                       |
+| `POSTGRES_DB`    | `postgres`                                   |
+| `POSTGRES_USER`  | `admin`                                      |
+| `POSTGRES_PASSWORD` | `admin`                                      |
 | `MCP_AUTH_TOKEN` | *(empty → insecure dev mode)*                |
+
+</details>
 
 `mcp.security.*` properties are the same as HR Service (auth implementation present but not yet wired into
 `application.yaml` — set `MCP_AUTH_TOKEN` env var to enable).
@@ -486,10 +618,17 @@ All seven servers share the same security model:
 
 Set `MCP_AUTH_TOKEN` to enable. Without it the service logs a `WARN` at startup and runs in **insecure dev mode**.
 
+<img src="images/tables/README/bearer-token-authentication.webp" width="700" alt="Table: Bearer Token Authentication (Authorization: Bearer, X-Acting-User)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Bearer Token Authentication -->
 | Header                          | Required when token set | Purpose                                                                 |
 |---------------------------------|-------------------------|-------------------------------------------------------------------------|
 | `Authorization: Bearer <token>` | Yes                     | Authenticates the caller (client or human)                              |
 | `X-Acting-User`                 | Optional                | Identity of the acting human. Falls back to `mcp.security.default-user` |
+
+</details>
 
 Error responses: `401 Unauthorized`, `429 Too Many Requests`.
 
@@ -536,6 +675,11 @@ disabled entirely at runtime via the `INJECTION_GUARD_ENABLED=false` environment
 
 Pattern categories in the default catalogue:
 
+<img src="images/tables/README/pattern-categories-in-the-default-catalogue.webp" width="700" alt="Table: Pattern categories in the default catalogue (Instruction override, Roleplay / persona hijack, System prompt exfiltration, Structural delimiter injection, Jailbreak keywords)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Pattern categories in the default catalogue -->
 | Category                       | Examples blocked                                                           |
 |--------------------------------|----------------------------------------------------------------------------|
 | Instruction override           | "ignore previous instructions", "disregard your instructions"              |
@@ -543,6 +687,8 @@ Pattern categories in the default catalogue:
 | System prompt exfiltration     | "reveal your system prompt", "what are your instructions"                  |
 | Structural delimiter injection | `[SYSTEM]`, `<system>`, ` ```system `, `### instruction`                   |
 | Jailbreak keywords             | "jailbreak", "developer mode", "DAN mode"                                  |
+
+</details>
 
 Streaming requests (`streamChat`) send an SSE `error` event with the block message and close the emitter immediately.
 
@@ -596,6 +742,11 @@ app:
 
 All 7 MCP servers and the client:
 
+<img src="images/tables/README/all-7-mcp-servers-and-the-client.webp" width="860" alt="Table: All 7 MCP servers and the client (mcp-client, mcp-server-ticket-service, mcp-server-deployment-service, mcp-server-notification-service, mcp-server-hr-service, mcp-server-github-service, …)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: All 7 MCP servers and the client -->
 | Module                            | Port | Protocol   | Tools / Purpose                                                                                                                                                                               |
 |-----------------------------------|------|------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `mcp-client`                      | 8080 | —          | Central chat assistant; orchestrates all downstream servers via Streamable HTTP                                                                                                               |
@@ -606,6 +757,8 @@ All 7 MCP servers and the client:
 | `mcp-server-github-service`       | 8085 | STREAMABLE | 12 GitHub tools (repos, commits, PRs, issues, workflows, releases, search, code frequency) + `summarizeRepositoryHealth` (MCP sampling)                                                       |
 | `mcp-server-gmail-service`        | 8086 | STREAMABLE | 12 Gmail tools (list, get, search, thread, labels, mark read/unread, draft, send, delete)                                                                                                     |
 | `mcp-server-travel-service`       | 8087 | STATELESS  | `searchFlights` via Amadeus Flight Offers API (OAuth2 client-credentials token caching); `getAirportInfo` (static city/airport-name → IATA code lookup)                                       |
+
+</details>
 
 *Override `SERVER_PORT` for travel-service when running alongside gmail-service.
 
@@ -665,6 +818,11 @@ turn.
 <a id="best-practices-applied"></a>
 ## <span style="color:hsl(282,80%,58%)">16. ✅ <a name="h-16-best-practices-applied"><img src="images/icons/heading/README/16-best-practices-applied.svg" height="36" align="middle" alt="Best Practices Applied"></a></span>
 
+<img src="images/tables/README/best-practices-applied.webp" width="671" alt="Table: Best Practices Applied (Centralised error handling, Meaningful 404s, Input validation, Bearer token auth, Acting-user propagation, Rate limiting, Audit logging, Output truncation, Memory window, Max tool …)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Best Practices Applied -->
 | Practice                        | Status | Notes                                                                                                                                       |
 |---------------------------------|--------|---------------------------------------------------------------------------------------------------------------------------------------------|
 | Centralised error handling      | ✅      | `GlobalExceptionHandler` (`@RestControllerAdvice`) in every module — consistent `{status, error, message, details, timestamp}` envelope     |
@@ -691,6 +849,8 @@ turn.
 | Response caching                | ✅      | GitHub service caches API responses in Redis via `@Cacheable` with configurable TTL                                                         |
 | Infra-free tests                | ✅      | Test profiles use in-memory H2 (+ dummy OpenAI key, MCP client disabled) so `./mvnw test` passes without Docker/PostgreSQL                  |
 
+</details>
+
 ---
 
 <a id="spring-ai-20-mcp--feature-status"></a>
@@ -701,6 +861,11 @@ top of the protocol features this project already used in 1.x. The table below i
 the actual `spring-ai-mcp-annotations:2.0.0` / `mcp-core:2.0.0` jars rather than trusting docs, which were
 inconsistent on enum names) of what MCP 2.0 offers, what this repo now uses, and where the rest could go.
 
+<img src="images/tables/README/spring-ai-2-0-mcp-feature-status.webp" width="671" alt="Table: Spring AI 2.0 MCP — Feature Status (@McpTool / @McpToolParam, Sampling (McpSyncRequestContext.sample(...), client @McpSampling), Elicitation (McpSyncRequestContext.elicit(...), client @McpElicitation), …)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Spring AI 2.0 MCP — Feature Status -->
 | Feature                                                                         | Status                                     | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 |---------------------------------------------------------------------------------|--------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `@McpTool` / `@McpToolParam`                                                    | ✅ Implemented (all 6 tool-bearing servers) | Every `*McpTools`/`*Tools` class (hr, deployment, notification, github, gmail, travel) was migrated off the older `@Tool` + `MethodToolCallbackProvider` pattern onto `@McpTool`; every module's `McpToolConfig` bean was deleted since the annotation scanner replaces it. Verified live on both protocols — `Registered tools: N` from `McpServerAutoConfiguration` (STREAMABLE) and `McpServerStatelessAutoConfiguration` (STATELESS) |
@@ -714,6 +879,8 @@ inconsistent on enum names) of what MCP 2.0 offers, what this repo now uses, and
 | `@McpToolListChanged` / `@McpResourceListChanged` / `@McpPromptListChanged`     | ⏳ Not implemented                          | No module's tool/resource/prompt set changes at runtime today, so there's nothing to notify about yet                                                                                                                                                                                                                                                                                                                                    |
 | MCP Security (OAuth 2.1 authorization)                                          | ✅ Implemented (PoC: deployment-service)    | `mcp-server-deployment-service` is now a Keycloak-backed OAuth2 resource server (client-credentials grant, scope + audience validated) instead of `McpAuthFilter`'s shared bearer token; the other five servers are unchanged. Full setup walkthrough: [KEYCLOAK_OAUTH2.md](KEYCLOAK_OAUTH2.md)                                                                                                                                          |
 | `mcp-spring-webflux`/`mcp-spring-webmvc` moved in-tree                          | ⚙ Transparent                              | These transports used to be separate `io.modelcontextprotocol.sdk` artifacts; Spring AI 2.0 absorbed them into `spring-ai-mcp`. No code change needed — picked up automatically via the BOM bump                                                                                                                                                                                                                                         |
+
+</details>
 
 > **Known gap found during this audit, unrelated to the migration above:** `mcp-server-ticket-service` has **no MCP
 > tools in code at all** — `createTicket`, `getTickets`, `getTicket`, `updateTicketStatus`, and `assignTicket` exist
@@ -742,6 +909,11 @@ benefit (that, too, is a GoF guideline: prefer the simplest design that solves t
 
 ### <span style="color:hsl(334,80%,58%)">Creational</span>
 
+<img src="images/tables/README/creational.webp" width="700" alt="Table: Creational (Singleton, Factory Method, Builder, Abstract Factory, Prototype)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Creational -->
 | Pattern          | Status      | Where                                                                                                                                              |
 |------------------|-------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
 | Singleton        | ✅ In use    | Every Spring bean (services, filters, properties) — container-managed, no hand-rolled statics                                                      |
@@ -750,8 +922,15 @@ benefit (that, too, is a GoF guideline: prefer the simplest design that solves t
 | Abstract Factory | ⚙ Framework | Spring `BeanFactory`/`ApplicationContext` — families of related beans created without naming concrete classes                                      |
 | Prototype        | ✗ Not used  | All beans are stateless singletons; per-request mutable objects are plain `new`/builder calls. Prototype-scoped beans would add no value           |
 
+</details>
+
 ### <span style="color:hsl(112,80%,58%)">Structural</span>
 
+<img src="images/tables/README/structural.webp" width="860" alt="Table: Structural (Facade, Decorator, Proxy, Adapter, Bridge, Flyweight, Composite)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Structural -->
 | Pattern   | Status      | Where                                                                                                                                                                                                                                            |
 |-----------|-------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Facade    | ✅ In use    | Every `*Service` class — e.g. `GitHubService` hides REST URIs/retries, `ChatService.handleMessage` hides the whole chat pipeline                                                                                                                 |
@@ -762,8 +941,15 @@ benefit (that, too, is a GoF guideline: prefer the simplest design that solves t
 | Flyweight | ⚙ Framework | Enum constants (`TicketStatus`, `NotificationChannel`, …) and Redis-cached GitHub responses share immutable instances                                                                                                                            |
 | Composite | ✗ Not used  | No recursive part-whole structures in the domain (flat entities, flat tool lists)                                                                                                                                                                |
 
+</details>
+
 ### <span style="color:hsl(249,80%,58%)">Behavioral</span>
 
+<img src="images/tables/README/behavioral.webp" width="860" alt="Table: Behavioral (Strategy, Template Method, State, Command, Chain of Responsibility, Observer, Mediator, Memento, Iterator, Interpreter, Visitor)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Behavioral -->
 | Pattern                 | Status      | Where                                                                                                                                             |
 |-------------------------|-------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
 | Strategy                | ✅ In use    | `ChannelDeliveryStrategy` + per-channel implementations (notification); selected at runtime via `DeliveryStrategyRegistry`                        |
@@ -777,6 +963,8 @@ benefit (that, too, is a GoF guideline: prefer the simplest design that solves t
 | Iterator                | ⚙ Framework | Java collections / Streams throughout                                                                                                             |
 | Interpreter             | ⚙ Framework | Spring AI `PromptTemplate` parses and evaluates the StringTemplate grammar in `prompts/system.st`                                                 |
 | Visitor                 | ✗ Not used  | Domain models are flat and stable; no double-dispatch over heterogeneous object structures is needed                                              |
+
+</details>
 
 ---
 
@@ -1022,7 +1210,7 @@ lazy-loading through the web layer.
 reliability. Version 18 (used via the `postgres:18` Docker image) brings performance improvements and minor SQL
 extensions over 17.
 
-**How it's used here:** A single PostgreSQL instance (database `spring_ai`, port 5432) is shared by all four stateful
+**How it's used here:** A single PostgreSQL instance (database `postgres`, port 5432) is shared by all four stateful
 services and the MCP client. Each service gets its own schema namespace through Flyway's per-service history table (e.g.
 `flyway_schema_history_hr`, `flyway_schema_history_ticket`), so migrations never conflict. Tables include `employee`,
 `leave_record` (HR), `ticket` (ticketing), `deployment` (deployment), `notification` (notification), and
@@ -1051,7 +1239,7 @@ connections, eliminating the latency of creating a new connection per request.
 
 **How it's used here:** Spring Boot auto-configures HikariCP as the default connection pool. Each service's
 `application.yaml` sets `hikari.connection-timeout: 10000` (10 seconds). The datasource URL, username, and password are
-all externalised via environment variables (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`), so the same Docker image works in
+all externalised via environment variables (`POSTGRES_HOST`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, ...), so the same Docker image works in
 dev, staging, and production without code changes.
 
 ---
@@ -1284,6 +1472,11 @@ invoke tools during development and debugging.
 - **Connection Type:** `Via Proxy`
 - **URL** — one of:
 
+<img src="images/tables/README/url-one-of.webp" width="700" alt="Table: Which URL to use (ticket-service, deployment-service, notification-service, hr-service, github-service, gmail-service, travel-service)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Which URL to use -->
 | Server               | URL                                                                                  |
 |----------------------|--------------------------------------------------------------------------------------|
 | ticket-service       | `http://host.docker.internal:8081/mcp`                                               |
@@ -1293,6 +1486,8 @@ invoke tools during development and debugging.
 | github-service       | `http://host.docker.internal:8085/mcp`                                               |
 | gmail-service        | `http://host.docker.internal:8086/mcp`                                               |
 | travel-service       | `http://host.docker.internal:8087/mcp`                                               |
+
+</details>
 
 - **Authentication:** only needed when `MCP_AUTH_TOKEN` is set on the servers (Bearer token), or for
   `deployment-service` (OAuth2 — client-credentials JWT from Keycloak realm `org-mcp`).
@@ -1348,6 +1543,11 @@ file. It manages service startup order, networking, volume mounts, and environme
 
 **How it's used here:** The root `docker-compose.yml` provisions all infrastructure dependencies:
 
+<img src="images/tables/README/docker-compose.webp" width="700" alt="Table: Docker Compose (postgres, redis, tempo, prometheus, grafana, github-service, gmail-service, travel-service, mcp-inspector)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Docker Compose -->
 | Service          | Image                      | Purpose                                                                 |
 |------------------|----------------------------|-------------------------------------------------------------------------|
 | `postgres`       | `pgvector/pgvector:pg18`   | Shared relational database (pgvector for the client's embedding tables) |
@@ -1359,6 +1559,8 @@ file. It manages service startup order, networking, volume mounts, and environme
 | `gmail-service`  | local build                | Gmail MCP server                                                        |
 | `travel-service` | local build                | Amadeus flight MCP server                                               |
 | `mcp-inspector`  | `node:22-alpine`           | MCP debugging UI                                                        |
+
+</details>
 
 Health-check conditions (`service_healthy`) on PostgreSQL and Redis ensure dependent services wait for readiness before
 starting. The four core Spring Boot services (HR, ticket, deployment, notification) are commented out in favour of
@@ -1386,11 +1588,18 @@ operators instantly see which exact code revision is running in any environment 
 
 ### <span style="color:hsl(330,80%,58%)">20.1 The three actors: Host, Client, Server</span>
 
+<img src="images/tables/README/the-three-actors-host-client-server.webp" width="700" alt="Table: The three actors: Host, Client, Server (Host, MCP Client, MCP Server)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: The three actors: Host, Client, Server -->
 | Role           | Definition                                                           | In this repo                                                                           |
 |----------------|----------------------------------------------------------------------|----------------------------------------------------------------------------------------|
 | **Host**       | User-facing app that owns the conversation + LLM loop                | `mcp-client` (`ChatService`: chat memory, system prompt, `ChatModel`)                  |
 | **MCP Client** | Protocol endpoint *inside* the host, connected to exactly one server | one `McpSyncClient` per entry under `spring.ai.mcp.client.streamable-http.connections` |
 | **MCP Server** | Process exposing tools / resources / prompts                         | each `mcp-server-*` module                                                             |
+
+</details>
 
 - **Host : client = 1 : N** — seven YAML connections ⇒ seven MCP clients inside one host process.
 - **Client : server = 1 : 1** — always.
@@ -1414,6 +1623,11 @@ own data or API:
     - **Notification** — no `id`, fire-and-forget: `{"jsonrpc":"2.0","method":"notifications/initialized"}`
 - Methods this repo exercises:
 
+<img src="images/tables/README/methods-this-repo-exercises.webp" width="860" alt="Table: Methods this repo exercises (initialize, notifications/initialized, tools/list, tools/call, prompts/list / prompts/get, resources/list / resources/read, sampling/createMessage, elicitation/create, …)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Methods this repo exercises -->
 | Method                              | Direction           | Purpose                                               |
 |-------------------------------------|---------------------|-------------------------------------------------------|
 | `initialize`                        | client → server     | handshake: version + capabilities                     |
@@ -1425,6 +1639,8 @@ own data or API:
 | `sampling/createMessage`            | **server → client** | server borrows the host's LLM (github, deployment)    |
 | `elicitation/create`                | **server → client** | server asks the user a question mid-call              |
 | `notifications/progress`            | server → client     | progress updates for long calls                       |
+
+</details>
 
 - **Key idea**: after the handshake, *both sides can initiate*. `executeDeployment` can pause, ask "production deploy — confirm?", and resume. Plain REST can't do this; it's why the transport needs a streaming channel.
 
@@ -1455,11 +1671,18 @@ own data or API:
 
 ### <span style="color:hsl(22,80%,58%)">20.4 Transports</span>
 
+<img src="images/tables/README/transports.webp" width="700" alt="Table: Transports (STDIO, HTTP + SSE, Streamable HTTP)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Transports -->
 | Transport           | Channel                                   | Use case                                 | Status           |
 |---------------------|-------------------------------------------|------------------------------------------|------------------|
 | **STDIO**           | child process, JSON-RPC over stdin/stdout | local tools launched by desktop hosts    | current          |
 | **HTTP + SSE**      | POST up, separate long-lived SSE GET down | original remote transport                | **deprecated**   |
 | **Streamable HTTP** | single `/mcp` endpoint, POST only         | remote servers — used by this whole repo | current standard |
+
+</details>
 
 - **How Streamable HTTP works**:
     - client always POSTs with `Accept: application/json, text/event-stream`;
@@ -1580,11 +1803,18 @@ uses the remote shape, over Streamable HTTP rather than the older SSE transport 
 - Example here: `TicketPromptProvider` (ticket-service) — `prompts/list` → `analyze-tickets`; `prompts/get` expands it with live ticket data.
 - The control matrix — who decides each primitive is used:
 
+<img src="images/tables/README/the-control-matrix-who-decides-each-primitive-is-u.webp" width="700" alt="Table: The control matrix — who decides each primitive is used (Tool, Resource, Prompt)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: The control matrix — who decides each primitive is used -->
 | Primitive | Decider      | Example here                        |
 |-----------|--------------|-------------------------------------|
 | Tool      | **model**    | `createDeployment` mid-conversation |
 | Resource  | **host/app** | (not used — 20.6)                   |
 | Prompt    | **user**     | "Analyze tickets" workflow          |
+
+</details>
 
 ### <span style="color:hsl(42,80%,58%)">20.8 Client side: from `tools/list` to a ChatModel tool call</span>
 
@@ -1614,6 +1844,11 @@ Chain inside `mcp-client`, in execution order:
 
 ### <span style="color:hsl(317,80%,58%)">20.10 Debugging & testing toolchain</span>
 
+<img src="images/tables/README/debugging-testing-toolchain.webp" width="700" alt="Table: Debugging &amp; testing toolchain (MCP Inspector (:6274), Insomnia collection, curl, Unit tests, Integration tests)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Debugging & testing toolchain -->
 | Tool                        | Gives you                                                  | How                                                                                                     |
 |-----------------------------|------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|
 | **MCP Inspector** (`:6274`) | interactive UI: connect, browse, call, watch notifications | compose service `mcp-inspector`; Streamable HTTP, *Via Proxy*, `http://host.docker.internal:<port>/mcp` |
@@ -1621,6 +1856,8 @@ Chain inside `mcp-client`, in execution order:
 | **curl**                    | scriptable smoke tests                                     | each service README, "curl Commands"                                                                    |
 | **Unit tests**              | validation logic, no Spring                                | `HrMcpToolsValidationTest` etc. — typed-exception assertions                                            |
 | **Integration tests**       | real DB via Testcontainers                                 | `TestcontainersConfiguration` (`@ServiceConnection` Postgres) per module                                |
+
+</details>
 
 ### <span style="color:hsl(95,80%,58%)">20.11 Pitfalls (all hit in this repo)</span>
 
@@ -1637,6 +1874,11 @@ Chain inside `mcp-client`, in execution order:
 
 ### <span style="color:hsl(232,80%,58%)">20.12 Glossary</span>
 
+<img src="images/tables/README/glossary.webp" width="860" alt="Table: Glossary (Host, MCP client, MCP server, Tool, Resource, Prompt, Sampling, Elicitation, Streamable HTTP, STATELESS / STREAMABLE, Mcp-Session-Id, isError, Capability, ToolCallback)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Glossary -->
 | Term                       | Meaning                                                                    |
 |----------------------------|----------------------------------------------------------------------------|
 | **Host**                   | user-facing app owning the LLM loop (`mcp-client`)                         |
@@ -1653,3 +1895,5 @@ Chain inside `mcp-client`, in execution order:
 | **`isError`**              | tool-result flag: domain failure (model sees it) vs protocol error         |
 | **Capability**             | feature a side advertises during `initialize` (tools, sampling, …)         |
 | **ToolCallback**           | Spring AI bridge: remote MCP tool exposed to the `ChatModel`               |
+
+</details>

@@ -17,6 +17,11 @@ AI's MCP annotation scanner (`McpServerAnnotationScannerAutoConfiguration`) — 
 `McpSyncRequestContext` parameter (used for elicitation and progress notifications) that the plain CRUD tools don't
 need:
 
+<img src="images/tables/README/mcp-tools.webp" width="700" alt="Table: MCP Tools (getDeployments, getDeployment, createDeployment, assignOwner, rescheduleDeployment, cancelDeployment, executeDeployment)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: MCP Tools -->
 | Tool name              | Type  | Description                                                                                                                                                                                                                                                                                                                                                         |
 |------------------------|-------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `getDeployments`       | READ  | Get all deployments                                                                                                                                                                                                                                                                                                                                                 |
@@ -26,6 +31,8 @@ need:
 | `rescheduleDeployment` | WRITE | Reschedule a deployment to a new ISO datetime (`yyyy-MM-ddTHH:mm:ss`)                                                                                                                                                                                                                                                                                               |
 | `cancelDeployment`     | WRITE | Cancel a deployment by id                                                                                                                                                                                                                                                                                                                                           |
 | `executeDeployment`    | WRITE | Execute (simulate) a scheduled deployment now. Walks validate → deploy → verify stages, emitting an MCP progress notification (`ctx.progress(...)`) after each one. If the deployment's environment is `PROD`, it first calls `ctx.elicit(...)` to ask the connected client for structured confirmation (`{confirm, reason}`) and aborts if declined or unsupported |
+
+</details>
 
 ### <span style="color:hsl(190,80%,58%)">MCP tool call flow for `executeDeployment`</span>
 
@@ -40,6 +47,11 @@ logs each `notifications/progress` event and tracks the last-known percentage pe
 <a id="best-practices-applied"></a>
 ## <span style="color:hsl(328,80%,58%)"><a name="h-00-best-practices-applied"><img src="images/icons/heading/README/00-best-practices-applied.svg" height="36" align="middle" alt="Best Practices Applied"></a></span>
 
+<img src="images/tables/README/best-practices-applied.webp" width="671" alt="Table: Best Practices Applied (Centralised error handling, Meaningful 404s, Input validation, Bearer token auth, Acting-user propagation, Write-operation gating, Rate limiting, Audit logging, Output truncation, …)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Best Practices Applied -->
 | Practice                     | Status | Notes                                                                                                                                                                              |                                      |
 |------------------------------|--------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------|
 | Centralised error handling   | ✅      | `GlobalExceptionHandler` (`@RestControllerAdvice`) — uniform `{status, error, message, details, timestamp}` body                                                                   |                                      |
@@ -63,11 +75,18 @@ logs each `notifications/progress` event and tracks the last-known percentage pe
 | Non-root container           | ✅      | Multi-stage Dockerfile runs as a dedicated system user on a `jre`-only runtime image                                                                                               |                                      |
 | Circuit breaker / resilience | ❌      | No Resilience4j — DB failures surface directly as tool errors                                                                                                                      |                                      |
 
+</details>
+
 ---
 
 <a id="design-patterns-gof"></a>
 ## <span style="color:hsl(105,80%,58%)"><a name="h-00-design-patterns-gof"><img src="images/icons/heading/README/00-design-patterns-gof.svg" height="36" align="middle" alt="Design Patterns (GoF)"></a></span>
 
+<img src="images/tables/README/design-patterns-gof.webp" width="860" alt="Table: Design Patterns (GoF) (Singleton, Facade, Factory Method, Builder, Proxy, Template Method, Chain of Responsibility, Command)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Design Patterns (GoF) -->
 | Pattern                     | Where                                                                                                                                           | Role                                                                  |
 |-----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------|
 | **Singleton**               | All Spring beans (`DeploymentService`, `McpAuthFilter`, `RateLimiter`)                                                                          | One shared, stateless instance per container                          |
@@ -79,21 +98,32 @@ logs each `notifications/progress` event and tracks the last-known percentage pe
 | **Chain of Responsibility** | Servlet `FilterChain`                                                                                                                           | Auth → rate-limit → tools, each link handles or passes on             |
 | **Command**                 | `@McpTool` methods (`createDeployment`, `cancelDeployment`, `executeDeployment`, …) reified as MCP tool callbacks                               | Tool invocations dispatched by name+arguments through the MCP runtime |
 
+</details>
+
 <a id="configuration"></a>
 ## <span style="color:hsl(243,80%,58%)"><a name="h-00-configuration"><img src="images/icons/heading/README/00-configuration.svg" height="36" align="middle" alt="Configuration"></a></span>
 
+<img src="images/tables/README/configuration.webp" width="860" alt="Table: Configuration (SERVER_PORT, POSTGRES_HOST, POSTGRES_PORT, POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD, MCP_AUTH_TOKEN (mcp.security.token), mcp.security.default-user, mcp.security.require-user-for-writes, mcp.security.rate-limit-per-minute, …)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Configuration -->
 | Property / Env Var                      | Default                                      | Description                                          |
 |-----------------------------------------|----------------------------------------------|------------------------------------------------------|
 | `SERVER_PORT`                           | `8082`                                       | HTTP port                                            |
-| `DB_URL`                                | `jdbc:postgresql://localhost:5432/spring_ai` | PostgreSQL JDBC URL                                  |
-| `DB_USERNAME`                           | `postgres`                                   | DB username                                          |
-| `DB_PASSWORD`                           | `postgres`                                   | DB password                                          |
+| `POSTGRES_HOST`                         | `localhost`                                  | PostgreSQL host                                      |
+| `POSTGRES_PORT`                         | `5432`                                       | PostgreSQL port                                      |
+| `POSTGRES_DB`                           | `postgres`                                   | Database name                                        |
+| `POSTGRES_USER`                         | `admin`                                      | DB username                                          |
+| `POSTGRES_PASSWORD`                     | `admin`                                      | DB password                                          |
 | `MCP_AUTH_TOKEN` (`mcp.security.token`) | *(empty → insecure dev mode)*                | Shared bearer token required from MCP clients        |
 | `mcp.security.default-user`             | `system`                                     | Fallback acting user when `X-Acting-User` is absent  |
 | `mcp.security.require-user-for-writes`  | `false`                                      | Reject write tools from the default user when `true` |
 | `mcp.security.rate-limit-per-minute`    | `120`                                        | Per-user fixed-window request cap                    |
 | `OTEL_EXPORTER_OTLP_ENDPOINT`           | `http://localhost:4318`                      | OTLP traces endpoint (Tempo)                         |
 | `TRACING_SAMPLING`                      | `1.0`                                        | Trace sampling probability                           |
+
+</details>
 
 ---
 
@@ -103,7 +133,6 @@ logs each `notifications/progress` event and tracks the last-known percentage pe
 ```bash
 cd mcp-server-deployment-service
 docker compose up -d postgres   # PostgreSQL only (resolves the root compose file) — no other MCP-server dependency
-export DB_URL=jdbc:postgresql://localhost:5432/spring_ai
 export MCP_AUTH_TOKEN=$(uuidgen)
 ./mvnw spring-boot:run       # :8082
 ```

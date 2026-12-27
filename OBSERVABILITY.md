@@ -7,12 +7,19 @@ observability backend.
 <a id="stack"></a>
 ## <span style="color:hsl(137,80%,58%)"><a name="h-00-stack"><img src="images/icons/heading/OBSERVABILITY/00-stack.svg" height="36" align="middle" alt="Stack"></a></span>
 
+<img src="images/tables/OBSERVABILITY/stack.webp" width="700" alt="Table: Stack (PostgreSQL, Prometheus, Tempo, Grafana)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Stack -->
 | Component  | Purpose                                    | URL                                 |
 |------------|--------------------------------------------|-------------------------------------|
 | PostgreSQL | App databases (auto-created on first run)  | `localhost:5432`                    |
 | Prometheus | Scrapes `/actuator/prometheus` per service | http://localhost:9090               |
 | Tempo      | Receives OTLP traces (HTTP `:4318`)        | http://localhost:3200               |
 | Grafana    | Dashboards + Tempo/Prometheus datasources  | http://localhost:3000 (admin/admin) |
+
+</details>
 
 <a id="quick-start"></a>
 ## <span style="color:hsl(274,80%,58%)"><a name="h-00-quick-start"><img src="images/icons/heading/OBSERVABILITY/00-quick-start.svg" height="36" align="middle" alt="Quick start"></a></span>
