@@ -5,9 +5,9 @@ spring:
   application:
     name: mcp-hr-service
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/spring_ai}
-    username: ${DB_USERNAME:postgres}
-    password: ${DB_PASSWORD:postgres}
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:postgres}
+    username: ${POSTGRES_USER:admin}
+    password: ${POSTGRES_PASSWORD:admin}
     hikari:
       connection-timeout: 10000
   flyway:
