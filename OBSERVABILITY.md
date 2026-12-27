@@ -1,8 +1,8 @@
 # <span style="color:hsl(359,80%,58%)">Observability Setup — Metrics & Distributed Tracing</span>
 
 Every service is instrumented for **metrics** (Micrometer → Prometheus) and **distributed tracing** (Micrometer
-Tracing → OTLP → Grafana Tempo). The `docker-compose.yml` at the repo root provides PostgreSQL plus the full
-observability backend.
+Tracing → OTLP → Grafana Tempo). The `docker-compose.yml` at the repo root provides the full
+observability backend, and `docker-compose.postgres.yml` the PostgreSQL that all my projects share.
 
 <a id="stack"></a>
 ## <span style="color:hsl(137,80%,58%)"><a name="h-00-stack"><img src="images/icons/heading/OBSERVABILITY/00-stack.svg" height="36" align="middle" alt="Stack"></a></span>
@@ -26,6 +26,7 @@ observability backend.
 
 ```bash
 # 1. Start Postgres + observability backend
+docker compose -f docker-compose.postgres.yml up -d --wait
 docker compose up -d
 
 # 2. Run each service (separate terminals)

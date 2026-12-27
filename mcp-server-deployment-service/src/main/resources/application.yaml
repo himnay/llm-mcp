@@ -22,6 +22,7 @@ spring:
     username: ${POSTGRES_USER:admin}
     password: ${POSTGRES_PASSWORD:admin}
     hikari:
+      schema: llm_mcp   # own schema: other projects use the same database
       connection-timeout: 10000
   jpa:
     properties:
@@ -30,6 +31,7 @@ spring:
           query:
             timeout: 5000
   flyway:
+    default-schema: llm_mcp   # Flyway creates it at the first start
     enabled: true
     locations: classpath:db/migration
     table: flyway_schema_history_deployment

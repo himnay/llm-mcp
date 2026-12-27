@@ -235,8 +235,8 @@ for any non-local deployment. Secret hygiene is enforced by `.gitleaks.toml`
 ### <span style="color:hsl(182,80%,58%)">1. Start infrastructure</span>
 
 ```bash
-# PostgreSQL + Prometheus + Tempo + Grafana
-docker compose up -d
+docker compose -f docker-compose.postgres.yml up -d --wait   # PostgreSQL, shared by all projects
+docker compose up -d                       # Redis, Prometheus, Tempo, Grafana
 ```
 
 ### <span style="color:hsl(319,80%,58%)">2. Start MCP servers (separate terminals)</span>
@@ -1304,7 +1304,7 @@ exporter is configured to send traces to `${OTEL_EXPORTER_OTLP_ENDPOINT}/v1/trac
 `http://localhost:4318`). Sampling probability is configurable via `TRACING_SAMPLING` (default 1.0 = 100% in dev). When
 the client calls an MCP server, Micrometer Tracing automatically propagates the `traceparent` header so that each
 server's spans appear as children of the client span. Traces are stored in Grafana Tempo (`tempo.yml` listens on OTLP
-HTTP port 4318 and gRPC port 4317, stores locally at `/tmp/tempo/blocks`). Grafana's Explore view connects to Tempo for
+HTTP port 4318 and gRPC port 4317, stores locally at `/var/tempo/blocks`). Grafana's Explore view connects to Tempo for
 trace visualization.
 
 ---
@@ -1541,16 +1541,15 @@ JSON-structured log output. Audit log lines are written at `INFO` level with a s
 **What it is:** A tool for defining and running multi-container Docker applications from a single `docker-compose.yml`
 file. It manages service startup order, networking, volume mounts, and environment variable injection.
 
-**How it's used here:** The root `docker-compose.yml` provisions all infrastructure dependencies:
+**How it's used here:** The root `docker-compose.yml` provisions the infrastructure, except PostgreSQL. That one is in `docker-compose.postgres.yml`, because all my projects share it:
 
-<img src="images/tables/README/docker-compose.webp" width="700" alt="Table: Docker Compose (postgres, redis, tempo, prometheus, grafana, github-service, gmail-service, travel-service, mcp-inspector)">
+<img src="images/tables/README/docker-compose.webp" width="700" alt="Table: Docker Compose (redis, tempo, prometheus, grafana, github-service, gmail-service, travel-service, mcp-inspector)">
 
 <details><summary>Table as text (to search, copy and use the links)</summary>
 
 <!-- title: Docker Compose -->
 | Service          | Image                      | Purpose                                                                 |
 |------------------|----------------------------|-------------------------------------------------------------------------|
-| `postgres`       | `pgvector/pgvector:pg18`   | Shared relational database (pgvector for the client's embedding tables) |
 | `redis`          | `redis/redis-stack-server` | GitHub API response cache + tool-selection vector index (RediSearch)    |
 | `tempo`          | `grafana/tempo:latest`     | Distributed trace storage (OTLP)                                        |
 | `prometheus`     | `prom/prometheus:latest`   | Metrics scraping and storage                                            |
@@ -1562,7 +1561,7 @@ file. It manages service startup order, networking, volume mounts, and environme
 
 </details>
 
-Health-check conditions (`service_healthy`) on PostgreSQL and Redis ensure dependent services wait for readiness before
+Health-check conditions (`service_healthy`) on Redis ensure dependent services wait for readiness before
 starting. The four core Spring Boot services (HR, ticket, deployment, notification) are commented out in favour of
 running them locally via `./mvnw spring-boot:run` during development.
 

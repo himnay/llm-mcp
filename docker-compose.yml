@@ -1,21 +1,4 @@
 services:
-  postgres:
-    image: pgvector/pgvector:pg18
-    container_name: postgres
-    environment:
-      POSTGRES_DB: postgres
-      POSTGRES_USER: admin
-      POSTGRES_PASSWORD: admin
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql
-    restart: unless-stopped
-    healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U admin -d postgres" ]
-      interval: 10s
-      timeout: 5s
-      retries: 5
   keycloak:
     image: quay.io/keycloak/keycloak:latest
     container_name: keycloak
@@ -45,7 +28,7 @@ services:
       - "4318:4318"   # OTLP HTTP  ← services send traces here
     volumes:
       - ./observability/tempo.yml:/etc/tempo.yml:ro
-      - tempo-data:/tmp/tempo
+      - tempo-data:/var/tempo
   prometheus:
     image: prom/prometheus:latest
     container_name: prometheus
@@ -103,8 +86,10 @@ services:
     container_name: mcp-inspector
     command: npx -y @modelcontextprotocol/inspector
     environment:
-      # Bind to all interfaces so the host browser can reach it
+      # Inside the container it has to listen on all interfaces, or the published ports lead nowhere.
+      # The Inspector can start processes, so the ports below are open on this machine only.
       HOST: 0.0.0.0
+      DANGEROUSLY_BIND_ALL_INTERFACES: "true"
       CLIENT_PORT: "6274"
       SERVER_PORT: "6277"
       # Don't try to launch a browser inside the container
@@ -112,14 +97,13 @@ services:
       # Local dev convenience: skip the proxy auth token.
       DANGEROUSLY_OMIT_AUTH: "true"
     ports:
-      - "6274:6274"   # Inspector web UI  -> http://localhost:6274
-      - "6277:6277"   # MCP proxy server
+      - "127.0.0.1:6274:6274"   # Inspector web UI  -> http://localhost:6274
+      - "127.0.0.1:6277:6277"   # MCP proxy server
     extra_hosts:
       - "host.docker.internal:host-gateway"
     restart: unless-stopped
 
 volumes:
-  postgres_data:
   redis_data:
   tempo-data:
   grafana-data:

@@ -18,7 +18,8 @@ container and imported automatically on startup (`start-dev --import-realm`), so
 required** to run the demo as-is.
 
 ```bash
-docker compose up -d keycloak postgres
+docker compose -f docker-compose.postgres.yml up -d --wait
+docker compose up -d keycloak
 ```
 
 Keycloak admin console: http://localhost:8180 (`admin` / `admin`). The realm `org-mcp` and client `mcp-client`

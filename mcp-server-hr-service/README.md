@@ -114,12 +114,12 @@ Defined in `HrMcpTools` as `@McpTool`-annotated methods, auto-registered by Spri
 
 ```bash
 cd mcp-server-hr-service
-docker compose up -d         # starts a dedicated llm-postgres (:5432, db postgres)
+docker compose -f ../docker-compose.postgres.yml up -d --wait   # PostgreSQL on :5432
 export MCP_AUTH_TOKEN=$(uuidgen)
 ./mvnw spring-boot:run       # :8084
 ```
 
-`docker-compose.yml` in this module brings up just its PostgreSQL dependency — no other MCP servers required.
+PostgreSQL is the only dependency — no other MCP servers required.
 
 ---
 

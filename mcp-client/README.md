@@ -279,14 +279,15 @@ This module depends only on **PostgreSQL** (for conversation memory) and the **O
 downstream MCP servers are required to start the app, though tool calls will fail/circuit-break if they're
 unreachable.
 
-The root `docker-compose.yml` brings up the module's dependencies — **PostgreSQL**, **Redis**, **Prometheus**, and
+The root `docker-compose.postgres.yml` brings up **PostgreSQL**, and `docker-compose.yml` the other dependencies — **Redis**, **Prometheus**, and
 **Grafana** (provisioned with the dashboards under `observability/`) — so you can run the app itself on the
 host with hot reload (`./mvnw spring-boot:run`) while everything it needs lives in containers. Name the
 services explicitly — a bare `docker compose up -d` resolves the root compose file and starts the whole stack:
 
 ```bash
 cd mcp-client
-docker compose up -d postgres redis prometheus grafana   # :5432, :6379, :9090, :3000 (admin/admin)
+docker compose -f ../docker-compose.postgres.yml up -d --wait   # :5432
+docker compose up -d redis prometheus grafana   # :6379, :9090, :3000 (admin/admin)
 export API_KEY=$(uuidgen)             # clients send it as X-API-Key
 export MCP_AUTH_TOKEN=$(uuidgen)      # must match the token configured on the downstream MCP servers
 ollama pull qwen3:4b && ollama pull nomic-embed-text   # default provider; or run with spring.ai.model.chat=openai + OPENAI_API_KEY
