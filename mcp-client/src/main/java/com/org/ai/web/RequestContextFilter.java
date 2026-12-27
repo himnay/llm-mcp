@@ -12,8 +12,12 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
+import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -28,15 +32,19 @@ public class RequestContextFilter extends OncePerRequestFilter {
 
     private final AssistantProperties properties;
     private final RateLimiter rateLimiter;
+    private final ObjectMapper objectMapper;
 
-    private static void writeError(HttpServletResponse response, HttpStatus status, String message) throws IOException {
+    private void writeError(HttpServletResponse response, HttpStatus status, String message) throws IOException {
         response.setStatus(status.value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        String body = "{\"status\":" + status.value()
-                + ",\"error\":\"" + status.getReasonPhrase() + "\""
-                + ",\"message\":\"" + message.replace("\"", "'") + "\""
-                + ",\"timestamp\":" + System.currentTimeMillis() + "}";
-        response.getWriter().write(body);
+        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        // The message holds the X-User-Id header, so the mapper must escape it.
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("status", status.value());
+        body.put("error", status.getReasonPhrase());
+        body.put("message", message);
+        body.put("timestamp", System.currentTimeMillis());
+        response.getWriter().write(objectMapper.writeValueAsString(body));
     }
 
     @Override
