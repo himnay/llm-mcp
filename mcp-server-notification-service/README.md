@@ -115,7 +115,6 @@ Defined in `NotificationTools` as `@McpTool`-annotated methods, auto-registered 
 
 ```bash
 cd mcp-server-notification-service
-docker compose -f ../docker-compose.postgres.yml up -d --wait   # PostgreSQL only, no other MCP server is needed
 export MCP_AUTH_TOKEN=$(uuidgen)
 ./mvnw spring-boot:run       # :8083
 ```

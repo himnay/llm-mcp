@@ -2,7 +2,7 @@
 
 Every service is instrumented for **metrics** (Micrometer → Prometheus) and **distributed tracing** (Micrometer
 Tracing → OTLP → Grafana Tempo). The `docker-compose.yml` at the repo root provides the full
-observability backend, and `docker-compose.postgres.yml` the PostgreSQL that all my projects share.
+observability backend, and PostgreSQL is installed on the machine itself.
 
 <a id="stack"></a>
 ## <span style="color:hsl(137,80%,58%)"><a name="h-00-stack"><img src="images/icons/heading/OBSERVABILITY/00-stack.svg" height="36" align="middle" alt="Stack"></a></span>
@@ -25,8 +25,7 @@ observability backend, and `docker-compose.postgres.yml` the PostgreSQL that all
 ## <span style="color:hsl(274,80%,58%)"><a name="h-00-quick-start"><img src="images/icons/heading/OBSERVABILITY/00-quick-start.svg" height="36" align="middle" alt="Quick start"></a></span>
 
 ```bash
-# 1. Start Postgres + observability backend
-docker compose -f docker-compose.postgres.yml up -d --wait
+# 1. Start the observability backend; PostgreSQL has to run already
 docker compose up -d
 
 # 2. Run each service (separate terminals)

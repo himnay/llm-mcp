@@ -18,7 +18,6 @@ container and imported automatically on startup (`start-dev --import-realm`), so
 required** to run the demo as-is.
 
 ```bash
-docker compose -f docker-compose.postgres.yml up -d --wait
 docker compose up -d keycloak
 ```
 

@@ -114,7 +114,6 @@ Defined in `HrMcpTools` as `@McpTool`-annotated methods, auto-registered by Spri
 
 ```bash
 cd mcp-server-hr-service
-docker compose -f ../docker-compose.postgres.yml up -d --wait   # PostgreSQL on :5432
 export MCP_AUTH_TOKEN=$(uuidgen)
 ./mvnw spring-boot:run       # :8084
 ```

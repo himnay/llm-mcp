@@ -137,7 +137,6 @@ protocol **STATELESS**.
 
 ```bash
 cd mcp-server-ticket-service
-docker compose -f ../docker-compose.postgres.yml up -d --wait   # PostgreSQL only, no other MCP server is needed
 export MCP_AUTH_TOKEN=$(uuidgen)
 ./mvnw spring-boot:run       # :8081
 ```

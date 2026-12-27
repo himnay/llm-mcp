@@ -234,8 +234,9 @@ for any non-local deployment. Secret hygiene is enforced by `.gitleaks.toml`
 
 ### <span style="color:hsl(182,80%,58%)">1. Start infrastructure</span>
 
+The database is the PostgreSQL 19 installed on the machine itself: `localhost:5432`, database `postgres`, user and password `admin`. All my projects share it, each with its own schema. On a new machine, [install PostgreSQL](https://www.postgresql.org/download/) together with the extension `vector` (on Ubuntu the package `postgresql-19-pgvector`) and create the user with `sudo -u postgres psql -c "create role admin superuser login password 'admin'"`.
+
 ```bash
-docker compose -f docker-compose.postgres.yml up -d --wait   # PostgreSQL, shared by all projects
 docker compose up -d                       # Redis, Prometheus, Tempo, Grafana
 ```
 
@@ -1204,11 +1205,11 @@ lazy-loading through the web layer.
 
 ---
 
-### <span style="color:hsl(47,80%,50%)">PostgreSQL 18</span>
+### <span style="color:hsl(47,80%,50%)">PostgreSQL 19</span>
 
 **What it is:** A powerful, open-source relational database known for its standards compliance, JSON support, and
-reliability. Version 18 (used via the `postgres:18` Docker image) brings performance improvements and minor SQL
-extensions over 17.
+reliability. This project uses version 19, installed on the machine itself; the tests start
+their own in Docker.
 
 **How it's used here:** A single PostgreSQL instance (database `postgres`, port 5432) is shared by all four stateful
 services and the MCP client. Each service gets its own schema namespace through Flyway's per-service history table (e.g.
@@ -1541,7 +1542,7 @@ JSON-structured log output. Audit log lines are written at `INFO` level with a s
 **What it is:** A tool for defining and running multi-container Docker applications from a single `docker-compose.yml`
 file. It manages service startup order, networking, volume mounts, and environment variable injection.
 
-**How it's used here:** The root `docker-compose.yml` provisions the infrastructure, except PostgreSQL. That one is in `docker-compose.postgres.yml`, because all my projects share it:
+**How it's used here:** The root `docker-compose.yml` provisions the infrastructure, except PostgreSQL. That one is installed on the machine itself:
 
 <img src="images/tables/README/docker-compose.webp" width="700" alt="Table: Docker Compose (redis, tempo, prometheus, grafana, github-service, gmail-service, travel-service, mcp-inspector)">
 

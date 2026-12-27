@@ -132,7 +132,6 @@ logs each `notifications/progress` event and tracks the last-known percentage pe
 
 ```bash
 cd mcp-server-deployment-service
-docker compose -f ../docker-compose.postgres.yml up -d --wait   # PostgreSQL only, no other MCP server is needed
 export MCP_AUTH_TOKEN=$(uuidgen)
 ./mvnw spring-boot:run       # :8082
 ```
